@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SASANDO</title>
+<meta name="description" content="SASANDO – Sistem Analisis & Sandingan Data Operasional PJNW II NTT">
+<meta name="theme-color" content="#1F3864">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SASANDO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#1F3864;overflow:hidden}
+  #f{position:fixed;top:0;left:0;width:100%;height:100%;height:100dvh;border:0;background:#fff;padding-top:env(safe-area-inset-top);box-sizing:border-box}
+  #muat{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:15px Arial,sans-serif;text-align:center;gap:14px;z-index:2;background:#1F3864;transition:opacity .4s}
+  #muat img{width:96px;height:96px;border-radius:22px}
+  #muat b{font-size:22px;letter-spacing:2px}
+  #muat small{opacity:.8;max-width:300px}
+  #muat a{color:#F2C14E;display:none}
+</style>
+</head>
+<body>
+<div id="muat"><img src="icon-192.png" alt=""><b>SASANDO</b><small>Sistem Analisis &amp; Sandingan Data Operasional PJNW II NTT</small><small id="st">Memuat…</small><a id="lgs" href="#" target="_blank" rel="noopener">Buka langsung di browser</a></div>
+<script src="config.js"></script>
+<script>
+(function () {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
+  var u = window.SASANDO_URL || '', st = document.getElementById('st'), lg = document.getElementById('lgs');
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u)) { st.textContent = 'Alamat SASANDO belum diisi di config.js (lihat README).'; return; }
+  lg.href = u;
+  var q = location.search && location.search.length > 1 ? (u.indexOf('?') < 0 ? '?' : '&') + location.search.slice(1) : '';
+  var f = document.createElement('iframe'); f.id = 'f'; f.src = u + q; f.title = 'SASANDO';
+  f.allow = 'geolocation; camera; clipboard-read; clipboard-write; fullscreen; web-share';
+  f.onload = function () { var m = document.getElementById('muat'); m.style.opacity = '0'; setTimeout(function () { m.style.display = 'none'; }, 450); };
+  document.body.appendChild(f);
+  setTimeout(function () { lg.style.display = 'inline'; st.textContent = 'Masih memuat… periksa koneksi internet.'; }, 12000);
+})();
+</script>
+</body>
+</html>

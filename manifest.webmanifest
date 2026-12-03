@@ -1,0 +1,17 @@
+{
+  "name": "SASANDO – PJN Wilayah II NTT",
+  "short_name": "SASANDO",
+  "description": "Sistem Analisis & Sandingan Data Operasional PJNW II NTT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1F3864",
+  "theme_color": "#1F3864",
+  "lang": "id",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
