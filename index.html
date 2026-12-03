@@ -37,10 +37,11 @@
   #muat .id3{display:flex;flex-direction:column;gap:3px;line-height:1.3;max-width:92vw}#muat .id3 span{white-space:nowrap;font-size:14px}#muat .id3 span:first-child{font-size:14.5px;font-weight:bold;white-space:normal}
   #lapL{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:3;display:none}
   #muat a{color:#F2C14E;display:none}
+  #muat a.ob{display:block;background:#F2C14E;color:#1F3864;text-decoration:none;font-weight:bold;padding:12px 18px;border-radius:10px}
 </style>
 </head>
 <body>
-<div id="muat"><img src="icon-192.png" alt=""><b>SASANDO</b><span class="id3"><span>Sistem Analisis &amp; Sandingan Data Operasional</span><span>Satker Pelaksanaan Jalan Nasional</span><span>Wilayah II Provinsi NTT</span></span><small id="st">Memuat…</small><a id="lgs" href="#" target="_blank" rel="noopener">Buka langsung di browser</a></div>
+<div id="muat"><img src="icon-192.png" alt=""><b>SASANDO</b><span class="id3"><span>Sistem Analisis &amp; Sandingan Data Operasional</span><span>Satker Pelaksanaan Jalan Nasional</span><span>Wilayah II Provinsi NTT</span></span><small id="st">Memuat…</small><a id="lgs" href="#" target="_blank" rel="noopener">Buka langsung di browser</a><div id="off" style="display:none;flex-direction:column;gap:8px"><span>📴 Tidak ada sinyal – SASANDO utama perlu internet.<br>Kamera STA &amp; Jelajah tetap bisa dipakai:</span><a class="ob" href="lapangan.html#m=kamera">📷 Kamera STA</a><a class="ob" href="lapangan.html#m=jelajah">🧭 Mode Jelajah</a></div></div>
 <script src="config.js"></script>
 <script>
 (function () {
@@ -51,7 +52,7 @@
   var q = location.search && location.search.length > 1 ? (u.indexOf('?') < 0 ? '?' : '&') + location.search.slice(1) : '';
   var f = document.createElement('iframe'); f.id = 'f'; f.src = u + q; f.title = 'SASANDO';
   f.allow = 'clipboard-read; clipboard-write; fullscreen; web-share';   /* v4.70: kamera & lokasi hanya di halaman Lapangan, diminta saat fiturnya dibuka */
-  f.onload = function () { var m = document.getElementById('muat'); m.style.opacity = '0'; setTimeout(function () { m.style.display = 'none'; }, 450); };
+  f.onload = function () { if (!navigator.onLine) { cekOff(); return; } var m = document.getElementById('muat'); m.style.opacity = '0'; setTimeout(function () { m.style.display = 'none'; }, 450); };
   document.body.appendChild(f);
   /* v4.71: tinggi bingkai = tinggi layar sebenarnya (iPhone & bilah alamat Android); dihitung ulang saat layar berubah */
   var aman = document.createElement('div'), SUMBER = []; aman.id = 'aman'; document.body.appendChild(aman);
@@ -68,6 +69,12 @@
       location.href = 'lapangan.html' + (t || m ? '#' + (t ? 't=' + t : '') + (m ? (t ? '&' : '') + 'm=' + m : '') : ''); }
   });
   setTimeout(function () { lg.style.display = 'inline'; st.textContent = 'Masih memuat… periksa koneksi internet.'; }, 12000);
+  /* v4.74 K11: tanpa sinyal → tawarkan Kamera & Jelajah (bekerja offline dengan data tersimpan di HP) */
+  function cekOff() { var off = !navigator.onLine, adaTok = false; try { adaTok = !!localStorage.getItem('lapTok'); } catch (e) { }
+    var d = document.getElementById('off'); if (!d) return; d.style.display = off && adaTok ? 'flex' : 'none';
+    if (off) { var m = document.getElementById('muat'); m.style.display = 'flex'; m.style.opacity = '1'; st.textContent = adaTok ? '' : 'Tidak ada sinyal. Buka SASANDO sekali saat online, lalu Kamera & Jelajah dapat dipakai tanpa sinyal.'; } }
+  cekOff(); window.addEventListener('offline', cekOff); window.addEventListener('online', function () { document.getElementById('off').style.display = 'none'; if (!f.dataset.ok) location.reload(); });
+  f.addEventListener('load', function () { if (navigator.onLine) f.dataset.ok = '1'; });
 })();
 </script>
 </body>
