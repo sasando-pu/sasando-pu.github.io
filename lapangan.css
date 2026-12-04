@@ -100,3 +100,17 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 
 #tj label{display:block;margin-top:8px}#tj select{width:100%;margin-top:4px}
 #tj label input[type=radio],#tj label input[type=checkbox]{width:auto;display:inline-block;margin:0 6px 0 0;vertical-align:middle}
+/* v4.76 J13: panel Jelajah bertingkat, mata angin & keterangan di dalam peta; J14 IJD */
+#jelPanel .ru .pp{color:#FDE68A;font-weight:normal}
+#jelPanel .jI{color:#E2E8F0;line-height:1.45;margin-top:2px}#jelPanel .jI .mu,#jelPanel .mu{color:#94A3B8}
+#jelPanel .jK{font-weight:bold;font-size:14px;margin-top:5px}
+#jelPanel .blk:empty{display:none}#jelPanel .blk{margin-top:6px;line-height:1.45}
+#jelPanel .blk .bh{font-weight:bold;font-size:12px;text-transform:none;opacity:.95;margin-bottom:1px}
+#jelPanel .pen{color:#F1F5F9}#jelPanel .pen .bh{color:#FDE68A}#jelPanel .ab .bh{color:#7DD3FC}#jelPanel .lsr .bh{color:#FCA5A5}#jelPanel .pk .bh{color:#A7F3D0}
+#jelPanel .ijd{color:#DDD6FE}#jelPanel .ijd .bh{color:#C4B5FD}
+#jelPeta .kU{position:absolute;top:10px;right:10px;z-index:600;width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid #CBD5E1;box-shadow:0 2px 6px #0004;display:flex;align-items:center;justify-content:center;padding:0;color:#0f172a;font-size:15px}
+#jelPeta .kU b{display:inline-block;transition:transform .5s;position:relative}#jelPeta .kU b:before{content:'';position:absolute;left:50%;top:-9px;margin-left:-5px;border:5px solid transparent;border-bottom:8px solid #DC2626;border-top:0}
+#jelPeta .kU.on{border-color:#2563EB}
+#jelPeta .jHint{position:absolute;right:8px;bottom:26px;z-index:500;background:#fffd;border-radius:6px;padding:3px 7px;font-size:10.5px;color:#334155;max-width:46%}
+#jelPeta .leg{max-width:52%}
+@media (max-height:640px){#jelPanel .sta{font-size:26px}#jelPanel .jI,#jelPanel .blk{font-size:12px}#jelPanel .blk{margin-top:3px}}

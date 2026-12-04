@@ -70,7 +70,8 @@
     if (!/^https:\/\/([\w-]+\.)*(googleusercontent\.com|google\.com)$/.test(e.origin) || !e.data) return;
     if (e.data.sasandoPing) { if (SUMBER.indexOf(e.source) < 0) SUMBER.push(e.source); try { e.source.postMessage({ sasandoPong: 1, aman: inset(), tinggi: window.innerHeight }, '*'); } catch (er) { } return; }
     if (e.data.sasando === 'lapangan') { var t = String(e.data.t || '').replace(/[^a-f0-9]/gi, ''), m = /^(kamera|jelajah)$/.test(e.data.m || '') ? e.data.m : '';
-      location.href = 'lapangan.html' + (t || m ? '#' + (t ? 't=' + t : '') + (m ? (t ? '&' : '') + 'm=' + m : '') : ''); }
+      var tj = String(e.data.tj || '').slice(0, 140);   /* v4.76 J12 */
+      location.href = 'lapangan.html' + (t || m ? '#' + (t ? 't=' + t : '') + (m ? (t ? '&' : '') + 'm=' + m : '') + (tj ? '&tj=' + encodeURIComponent(tj) : '') : ''); }
   });
   setTimeout(function () { lg.style.display = 'inline'; st.textContent = 'Masih memuat… periksa koneksi internet.'; }, 12000);
   /* v4.74 K11: tanpa sinyal → tawarkan Kamera & Jelajah (bekerja offline dengan data tersimpan di HP) */
