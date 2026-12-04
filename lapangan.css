@@ -35,7 +35,7 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-ra
 #jelPanel .sta{font-size:34px;font-weight:bold;line-height:1.1}#jelPanel .ru{color:#F2C14E;font-weight:bold;font-size:14px}#jelPanel .ab{color:#7DD3FC}#jelPanel .lsr{color:#FCA5A5}#jelPanel .pk{color:#A7F3D0}
 #jelPanel .bar{display:flex;gap:6px;align-items:center;justify-content:space-between}#jelPanel button{background:#ffffff1f;color:#fff;border:1px solid #fff5;border-radius:6px;padding:6px 9px;font-size:12.5px}
 #jelPeta{flex:1;min-height:0;position:relative;overflow:hidden}#jelMap{position:absolute;inset:0}
-#jelPeta.putar #jelMap{inset:-30%;transition:transform .6s}
+#jelPeta.putar #jelMap{inset:auto;transition:transform .6s}
 .posA{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:26px solid #DC2626;filter:drop-shadow(0 0 2px #fff)}
 .leg{position:absolute;left:8px;bottom:8px;z-index:500;background:#fffe;border-radius:6px;padding:5px 7px;font-size:11px;line-height:1.5}.leg i{display:inline-block;width:14px;height:4px;margin-right:4px;vertical-align:middle}
 .antre li{margin:4px 0}
@@ -93,3 +93,10 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 .tjH{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.tjH button{border:0;background:#eee;border-radius:50%;width:32px;height:32px}
 .tjI{padding:9px 4px;border-bottom:1px solid #eef;cursor:pointer}.tjI small{display:block;color:#64748b}
 .pjI{border-top:1px solid #e5e7eb;padding:8px 0}.pjI div{margin-top:6px}
+/* v4.75 */
+.menu.besar .btn{font-size:20px;padding:22px 8px;font-weight:bold}.menu.besar .btn i{font-size:40px;display:block;font-style:normal;margin-bottom:4px}
+#mInfo{cursor:pointer;color:#2563EB;white-space:nowrap}
+.ikJ.ikJn{background-color:#64748B}
+
+#tj label{display:block;margin-top:8px}#tj select{width:100%;margin-top:4px}
+#tj label input[type=radio],#tj label input[type=checkbox]{width:auto;display:inline-block;margin:0 6px 0 0;vertical-align:middle}

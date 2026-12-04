@@ -57,8 +57,12 @@
   /* v4.71: tinggi bingkai = tinggi layar sebenarnya (iPhone & bilah alamat Android); dihitung ulang saat layar berubah */
   var aman = document.createElement('div'), SUMBER = []; aman.id = 'aman'; document.body.appendChild(aman);
   function inset() { var c = getComputedStyle(aman); return { t: parseFloat(c.paddingTop) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0, r: parseFloat(c.paddingRight) || 0 }; }
-  function ukur() { var h = window.visualViewport ? Math.max(window.innerHeight, Math.round(window.visualViewport.height)) : window.innerHeight; f.style.height = h + 'px';
+  function ukur() { var de = document.documentElement.clientHeight || window.innerHeight, vv = window.visualViewport ? Math.round(window.visualViewport.height) : de, sh = (window.screen && Math.max(screen.height, screen.width)) || 9999;
+    var h = Math.min(Math.max(de, vv), window.innerHeight || de, sh);   /* v4.75 U2: tinggi tidak boleh melebihi layar (setelah Kamera mendatar tinggi lama sempat terbawa) */
+    f.style.height = h + 'px';
     var x = inset(); SUMBER.forEach(function (w) { try { w.postMessage({ sasandoPong: 1, aman: x, tinggi: h }, '*'); } catch (e) { } }); }
+  var ukurLagi = function () { ukur(); setTimeout(ukur, 300); setTimeout(ukur, 900); };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) ukurLagi(); }); window.addEventListener('pageshow', ukurLagi); window.addEventListener('focus', ukurLagi);
   ukur(); window.addEventListener('resize', ukur); window.addEventListener('orientationchange', function () { setTimeout(ukur, 300); });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', ukur);
   /* v4.70: SASANDO di dalam bingkai meminta membuka halaman Lapangan (kamera/jelajah) */
