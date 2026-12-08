@@ -69,7 +69,9 @@
   function notifPerm_() { return ('Notification' in window) ? Notification.permission : 'unsupported'; }
   window.addEventListener('message', function (e) {
     if (!/^https:\/\/([\w-]+\.)*(googleusercontent\.com|google\.com)$/.test(e.origin) || !e.data) return;
-    if (e.data.sasandoPing) { if (SUMBER.indexOf(e.source) < 0) SUMBER.push(e.source); try { e.source.postMessage({ sasandoPong: 1, aman: inset(), tinggi: window.innerHeight, notifPerm: notifPerm_() }, '*'); } catch (er) { } return; }
+    if (e.data.sasandoPing) { if (SUMBER.indexOf(e.source) < 0) SUMBER.push(e.source); var pwaTok = ''; try { pwaTok = localStorage.getItem('sasando_pwa_tok') || ''; } catch (er) { } try { e.source.postMessage({ sasandoPong: 1, aman: inset(), tinggi: window.innerHeight, notifPerm: notifPerm_(), tok: pwaTok }, '*'); } catch (er) { } return; }
+    if (e.data.sasandoSimpanTok) { try { localStorage.setItem('sasando_pwa_tok', String(e.data.sasandoSimpanTok || '')); } catch (er) { } return; }
+    if (e.data.sasandoHapusTok) { try { localStorage.removeItem('sasando_pwa_tok'); } catch (er) { } return; }
     if (e.data.sasandoNotifIzin) {
       if (!('Notification' in window)) { try { e.source.postMessage({ sasandoNotifHasil: 'unsupported' }, '*'); } catch (er) { } return; }
       try {
