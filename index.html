@@ -65,10 +65,32 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) ukurLagi(); }); window.addEventListener('pageshow', ukurLagi); window.addEventListener('focus', ukurLagi);
   ukur(); window.addEventListener('resize', ukur); window.addEventListener('orientationchange', function () { setTimeout(ukur, 300); });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', ukur);
-  /* v4.70: SASANDO di dalam bingkai meminta membuka halaman Lapangan (kamera/jelajah) */
+  /* v4.70 + v5.0: SASANDO di dalam bingkai meminta membuka halaman Lapangan atau izin/kirim notifikasi sistem lewat peluncur PWA */
+  function notifPerm_() { return ('Notification' in window) ? Notification.permission : 'unsupported'; }
   window.addEventListener('message', function (e) {
     if (!/^https:\/\/([\w-]+\.)*(googleusercontent\.com|google\.com)$/.test(e.origin) || !e.data) return;
-    if (e.data.sasandoPing) { if (SUMBER.indexOf(e.source) < 0) SUMBER.push(e.source); try { e.source.postMessage({ sasandoPong: 1, aman: inset(), tinggi: window.innerHeight }, '*'); } catch (er) { } return; }
+    if (e.data.sasandoPing) { if (SUMBER.indexOf(e.source) < 0) SUMBER.push(e.source); try { e.source.postMessage({ sasandoPong: 1, aman: inset(), tinggi: window.innerHeight, notifPerm: notifPerm_() }, '*'); } catch (er) { } return; }
+    if (e.data.sasandoNotifIzin) {
+      if (!('Notification' in window)) { try { e.source.postMessage({ sasandoNotifHasil: 'unsupported' }, '*'); } catch (er) { } return; }
+      try {
+        Notification.requestPermission().then(function (p) {
+          SUMBER.forEach(function (w) { try { w.postMessage({ sasandoNotifHasil: p, notifPerm: p }, '*'); } catch (er) { } });
+        }).catch(function () {
+          try { e.source.postMessage({ sasandoNotifHasil: notifPerm_() }, '*'); } catch (er) { }
+        });
+      } catch (er2) { try { e.source.postMessage({ sasandoNotifHasil: notifPerm_() }, '*'); } catch (er3) { } }
+      return;
+    }
+    if (e.data.sasandoNotifKirim && notifPerm_() === 'granted') {
+      var judul = String(e.data.sasandoNotifKirim.t || 'SASANDO').slice(0, 120);
+      var opsi = { body: String((e.data.sasandoNotifKirim.o && e.data.sasandoNotifKirim.o.body) || '').slice(0, 240), tag: String((e.data.sasandoNotifKirim.o && e.data.sasandoNotifKirim.o.tag) || 'sasando').slice(0, 80), icon: 'icon-192.png' };
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+          navigator.serviceWorker.getRegistration().then(function (g) { if (g) g.showNotification(judul, opsi); else new Notification(judul, opsi); }).catch(function () { new Notification(judul, opsi); });
+        } else new Notification(judul, opsi);
+      } catch (er4) { }
+      return;
+    }
     if (e.data.sasando === 'lapangan') { var t = String(e.data.t || '').replace(/[^a-f0-9]/gi, ''), m = /^(kamera|jelajah)$/.test(e.data.m || '') ? e.data.m : '';
       var tj = String(e.data.tj || '').slice(0, 140);   /* v4.76 J12 */
       location.href = 'lapangan.html' + (t || m ? '#' + (t ? 't=' + t : '') + (m ? (t ? '&' : '') + 'm=' + m : '') + (tj ? '&tj=' + encodeURIComponent(tj) : '') : ''); }
