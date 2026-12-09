@@ -25,6 +25,7 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-ra
 #kamInfo .sta{font-size:30px;font-weight:bold}#kamInfo .ru{color:#F2C14E;font-weight:bold}#kamInfo .jb{color:#7DD3FC}#kamInfo .luar{color:#FB923C;font-weight:bold}
 #kamBawah{position:absolute;left:0;right:0;bottom:0;padding:10px 14px calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;background:linear-gradient(#0000,#000c)}
 #kamBawah input{flex:1;background:#ffffffe8;font-size:14px;padding:9px}
+@media (orientation: landscape) and (max-height: 560px){#kamBawah{left:auto;top:52px;bottom:0;right:0;flex-direction:column-reverse;justify-content:center;gap:10px;padding:10px calc(12px + env(safe-area-inset-right)) 10px 8px;background:linear-gradient(90deg,#0000,#000a)}#kamBawah input{flex:0 0 auto;width:132px;font-size:12px;padding:7px 8px}}
 #jepret{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:#F2C14E;flex:0 0 74px}
 #kamGal{width:52px;height:52px;border-radius:8px;border:2px solid #fff;background:#333 center/cover;flex:0 0 52px}
 #kamOpsi{position:absolute;top:calc(48px + env(safe-area-inset-top));right:10px;background:#fff;color:#111;border-radius:10px;padding:10px 12px;width:min(300px,90vw);font-size:14px;z-index:5}
