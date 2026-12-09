@@ -166,16 +166,24 @@ function layar(m) { S.mode = m; $('bKembali').classList.toggle('hide', m === 'me
   if (m !== 'kamera') tutupKamera(); if (m !== 'jelajah') tutupJelajah(); if (m !== 'kamera' && m !== 'jelajah' && m !== 'cap') { clearTimeout(S.gpsT); S.gpsT = setTimeout(function () { if (S.mode !== 'kamera' && S.mode !== 'jelajah') hentiGps(); }, 120000); kompasHenti(); wake(false); }   /* v4.75 K22: GPS dibiarkan 2 menit */
   if (m === 'masuk') return lMasuk(); if (m === 'menu') return lMenu(); if (m === 'kamera') return siapData(lKamera); if (m === 'jelajah') return siapData(lJelajah); if (m === 'data') return lData(); if (m === 'antre') return lAntre(); if (m === 'cap') return lCap(); if (m === 'fotosaya') return lFotoSaya(); if (m === 'perjalanan') return lPerjalanan(); }
 function lMasuk(pesan) {
-  app.innerHTML = '<div class="kartu"><h2>Masuk SASANDO Lapangan</h2>' + id3() + '<div class="note">Untuk kontraktor, konsultan, pemda & mitra: Kamera STA dan Mode Jelajah ruas jalan nasional PJN Wilayah II NTT. Pegawai satker: buka dari menu <b>Kamera STA & Jelajah</b> di aplikasi SASANDO (tanpa login ulang).</div>' + (pesan ? '<div class="msg ' + (pesan.ok ? 'ok' : pesan.inf ? 'inf' : 'err') + '">' + pesan.t + '</div>' : '') +
-    '<label>Email</label><input id="lE" type="email" autocomplete="email" inputmode="email" value="' + esc(LS.getItem('lapEmail') || '') + '">' +
-    '<details id="lBaru"' + (LS.getItem('lapEmail') ? '' : ' open') + '><summary class="note" style="margin-top:8px;cursor:pointer">Baru pertama kali? Isi data pendaftaran ▾</summary><label>Nama lengkap</label><input id="lN" autocomplete="name"><label>Jenis</label><select id="lJ">' + JENIS.map(function (j) { return '<option>' + j + '</option>'; }).join('') + '</select><label>Perusahaan / instansi</label><input id="lI" autocomplete="organization"><div class="note">Data ini hanya untuk mencatat pengguna; akun aktif setelah disetujui admin Satker PJN Wilayah II NTT.</div></details>' +
-    '<button class="btn lebar" id="lKirim">Kirim kode ke email</button><div id="lKode" class="hide"><label>Kode 6 digit dari email</label><input id="lK" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button class="btn lebar" id="lMasuk">Masuk</button><div class="note">Tidak ada di Kotak Masuk? Periksa folder Spam.</div></div></div>' +
+  app.innerHTML = '<div class="kartu"><h2>Masuk SASANDO Lapangan</h2>' + id3() + '<div class="note">Untuk kontraktor, konsultan, pemda & mitra: Kamera STA dan Mode Jelajah ruas jalan nasional PJN Wilayah II NTT. Langsung aktif tanpa kode OTP & tanpa persetujuan admin.</div>' + (pesan ? '<div class="msg ' + (pesan.ok ? 'ok' : pesan.inf ? 'inf' : 'err') + '">' + pesan.t + '</div>' : '') +
+    '<label>Nama lengkap</label><input id="lN" autocomplete="name" value="' + esc(LS.getItem('lapNama') || '') + '">' +
+    '<label>Jenis</label><select id="lJ">' + JENIS.map(function (j) { return '<option>' + j + '</option>'; }).join('') + '</select>' +
+    '<label>Perusahaan / instansi</label><input id="lI" autocomplete="organization" value="' + esc(LS.getItem('lapInst') || '') + '">' +
+    '<label>Email (opsional)</label><input id="lE" type="email" autocomplete="email" inputmode="email" value="' + esc(LS.getItem('lapEmail') || '') + '">' +
+    '<button class="btn lebar" id="lMasuk">Masuk ke SASANDO Lapangan</button>' +
+    '<button class="btn o lebar" id="lTanpa" style="margin-top:8px">Langsung Pakai (Tanpa Isi Data)</button></div>' +
     (terpasang() ? '' : '<div class="kartu">' + panduanPasang() + '</div>');
   if ($('bPasang')) $('bPasang').onclick = pasangSekarang;
-  $('lKirim').onclick = function () { var b = this, e = $('lE').value.trim(); if (!e) return toast('Isi email.'); b.disabled = true; LS.setItem('lapEmail', e);
-    api({ api: 'kode', email: e, nama: $('lN').value, jenis: $('lJ').value, instansi: $('lI').value }).then(function () { $('lKode').classList.remove('hide'); toast('Kode dikirim ke ' + esc(e), 4000); $('lK').focus(); })
-      .catch(function (x) { toast(esc(x.message), 6000); }).then(function () { setTimeout(function () { b.disabled = false; }, 60000); }); };
-  $('lMasuk').onclick = function () { api({ api: 'verif', email: $('lE').value.trim(), kode: $('lK').value.trim() }).then(function (o) { if (o.menunggu) return lMasuk({ inf: 1, t: esc(o.pesan) }); simpanTok(o.t); muatProfil(); }).catch(function (x) { toast(esc(x.message), 6000); }); };
+  function jalankanMasuk(btn, nama, jenis, inst, email) {
+    var old = btn.textContent; btn.disabled = true; btn.textContent = 'Memproses…';
+    if (nama) LS.setItem('lapNama', nama); if (inst) LS.setItem('lapInst', inst); if (email) LS.setItem('lapEmail', email);
+    api({ api: 'masuk_langsung', nama: nama || 'Tim Lapangan', jenis: jenis || 'Lainnya', instansi: inst || 'Lapangan', email: email || '' })
+      .then(function (o) { simpanTok(o.t); muatProfil(); })
+      .catch(function (x) { btn.disabled = false; btn.textContent = old; toast('Gagal masuk: ' + esc(x.message), 6000); });
+  }
+  $('lMasuk').onclick = function () { jalankanMasuk(this, $('lN').value.trim(), $('lJ').value, $('lI').value.trim(), $('lE').value.trim()); };
+  $('lTanpa').onclick = function () { jalankanMasuk(this, 'Tim Lapangan', 'Lainnya', 'Lapangan', ''); };
 }
 function simpanTok(t) { S.t = t; LS.setItem('lapTok', t); }
 function muatProfil() { app.innerHTML = '<div class="muat">Memeriksa akun…</div>';
