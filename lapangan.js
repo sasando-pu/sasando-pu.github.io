@@ -6,7 +6,7 @@ var API = window.SASANDO_URL || '', LS = window.localStorage, JENIS = ['Kontrakt
 var S = { t: '', prof: null, data: null, idx: null, pos: null, head: null, kompas: null, watch: null, stream: null, wake: null, mode: 'menu', opsi: { letak: 'kiri', ukuran: 'sedang', sta: 'tepat', peta: true, jbt: true, arah: true, kirim: true }, antreN: 0 };
 try { S.opsi = Object.assign(S.opsi, JSON.parse(LS.getItem('lapOpsi') || '{}')); } catch (e) { }
 var $ = function (id) { return document.getElementById(id); }, app = $('app');
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function toast(m, ms) { var t = $('toast'); t.innerHTML = m; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(function () { t.style.display = 'none'; }, ms || 3000); }
 function pad(n, w) { n = String(n); while (n.length < w) n = '0' + n; return n; }
 function id3() { return '<div class="id3"><b>Sistem Analisis &amp; Sandingan Data Operasional</b><span>Satker Pelaksanaan Jalan Nasional</span><span>Wilayah II Provinsi NTT</span></div>'; }
@@ -245,7 +245,7 @@ function lKamera() {
   mulaiGps(); kompasMulai(); wake(true); S.rot = 0; putarInfo();
   if (S.stream && S.stream.getTracks().some(function (t) { return t.readyState === 'live'; })) { clearTimeout(S.streamT); $('kv').srcObject = S.stream; }
   else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false })
-    .then(function (st) { S.stream = st; $('kv').srcObject = st; }).catch(function (e) { toast(e.name === 'NotAllowedError' ? 'Izin kamera ditolak – memakai kamera bawaan HP.' : 'Kamera tidak tersedia – memakai kamera bawaan HP.', 5000); S.stream = null; $('kv').classList.add('hide'); lapisan(); });
+    .then(function (st) { S.stream = st; $('kv').srcObject = st; }).catch(function (e) { toast(e.name === 'NotAllowedError' ? 'Izin kamera ditolak. Di Android/Chrome: ketuk ikon gembok di sebelah URL → Izin → Kamera (bukan di Pengaturan Aplikasi SASANDO).' : 'Kamera tidak tersedia – memakai kamera bawaan HP.', 6500); S.stream = null; $('kv').classList.add('hide'); lapisan(); });
   else $('kv').classList.add('hide');
   $('kF').onchange = function () { var f = this.files[0]; if (!f) return; var img = new Image(); img.onload = function () { stempel(img, img.naturalWidth, img.naturalHeight, 0); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(f); this.value = ''; };
   idb('antre', 'readonly', function (s) { return s.getAll(); }).then(function (L) { var x = (L || []).pop(); if (x && $('kamGal')) $('kamGal').style.backgroundImage = 'url(' + (x.thumb || x.data) + ')'; });
@@ -528,7 +528,7 @@ function lJelajah() {
   var offT = function () { if ($('jOff')) $('jOff').classList.toggle('hide', navigator.onLine); }; offT(); window.addEventListener('online', offT); window.addEventListener('offline', offT);
   if (typeof L === 'undefined') { $('jelMap').innerHTML = '<div style="color:#fff;padding:20px">Peta belum termuat (buka sekali saat ada sinyal agar tersimpan untuk offline).</div>'; }
   else { JM = L.map('jelMap', { zoomControl: false, preferCanvas: true }).setView([-9.9, 124.2], 9);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(JM);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { crossOrigin: true, maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' }).addTo(JM);
     JM.on('dragstart', function () { JL.ikut = false; $('jIkut').style.background = ''; });
     JM.on('zoomend', function () { $('jelMap').classList.toggle('zd', JM.getZoom() >= 13); }); $('jelMap').classList.toggle('zd', JM.getZoom() >= 13);
     gambarJelajah(); }
@@ -703,7 +703,7 @@ function ijdTulis(o) { var e = $('jIjd'); if (!e) return; var x = o && o.ijd; if
   e.innerHTML = blok('Jalan daerah (IJD)', '<div><b>' + esc(x.sub) + '</b> · STA ' + fmtSta(x.sta) + (x.perk ? ' <span class="mu">(perkiraan dari garis KMZ)</span>' : '') + '</div><div>' + (x.kab ? esc(x.kab) + ' · ' : '') + Math.round(x.d) + ' m dari as · panjang ' + jarakTeks(x.len) + '</div>' + (paket.length ? paket.map(function (k) { return '<div>▦ <b>' + esc(k.k) + '</b> ' + esc(pendek(k.n, 40)) + (k.fis != null ? ' · fisik ' + (+k.fis).toFixed(1) + '%' : '') + '</div>'; }).join('') : x.pk.length ? '<div>Paket ' + esc(x.pk.join(', ')) + '</div>' : ''));
   if (!o.dekat || x.d + 5 < (o.d == null ? 1e9 : o.d)) { $('jS').textContent = 'STA ' + fmtSta(x.sta) + (x.perk ? ' (perk.)' : ''); $('jR').innerHTML = '<span style="color:#C4B5FD">IJD ' + esc(x.sub) + '</span>'; } }
 /* ---------- mulai */
-window.LP = { layar: layar, tujuan: function (j, id) { cariTujuan(j, id); }, _uji: function () { return { S: S, JL: JL, bangunGraf: bangunGraf, dijkstra: dijkstra, titikDiJaringan: titikDiJaringan, proyeksi: proyeksi }; } };
+window.LP = { layar: layar, tujuan: function (j, id) { cariTujuan(j, id); } };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
 (function () {
   var h = location.hash.replace(/^#/, ''), q = {}; h.split('&').forEach(function (x) { var p = x.split('='); if (p[0]) q[p[0]] = decodeURIComponent(p[1] || ''); });
