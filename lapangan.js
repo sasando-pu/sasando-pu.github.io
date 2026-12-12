@@ -286,7 +286,7 @@ function jepret() { var v = $('kv'); if (!S.stream || !v || !v.videoWidth) { $('
 function hariWita(d) { var w = new Date(d.getTime() + (8 * 60 + d.getTimezoneOffset()) * 60000), H = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu'];
   return { teks: H[w.getDay()] + ', ' + pad(w.getDate(), 2) + '/' + pad(w.getMonth() + 1, 2) + '/' + w.getFullYear() + ' ' + pad(w.getHours(), 2) + ':' + pad(w.getMinutes(), 2) + ' WITA', exif: w.getFullYear() + ':' + pad(w.getMonth() + 1, 2) + ':' + pad(w.getDate(), 2) + ' ' + pad(w.getHours(), 2) + ':' + pad(w.getMinutes(), 2) + ':' + pad(w.getSeconds(), 2),
     file: w.getFullYear() + '-' + pad(w.getMonth() + 1, 2) + '-' + pad(w.getDate(), 2) + '_' + pad(w.getHours(), 2) + pad(w.getMinutes(), 2) + pad(w.getSeconds(), 2) }; }
-var LOGO = new Image(); LOGO.src = 'icon-192-v2.png';
+var LOGO = new Image(); LOGO.src = 'icon-192-v3.png';
 var LOGOPU = new Image(); LOGOPU.src = 'logo-pu.svg';   /* v6.11 D: logo PU berdampingan dengan logo SASANDO di sisi paling luar */
 function stempel(src, W, H, rot) {
   var o = S.kini || hitung() || {}, now = new Date(), wt = hariWita(now), ket = ($('kKet') && $('kKet').value || '').trim(), O = S.opsi, Lk = lokasiTeks(o);

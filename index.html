@@ -24,8 +24,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://sasando-pu.github.io/og.jpg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192-v3.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v3.png">
 <style>
   html,body{margin:0;height:100%;background:#1F3864;overflow:hidden}
   #f{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0;background:#fff;padding-top:env(safe-area-inset-top);box-sizing:border-box}
@@ -41,7 +41,7 @@
 </style>
 </head>
 <body>
-<div id="muat"><img src="icon-192-v2.png" alt=""><b>SASANDO</b><span class="id3"><span>Sistem Analisis &amp; Sandingan Data Operasional</span><span>Satker Pelaksanaan Jalan Nasional</span><span>Wilayah II Provinsi NTT</span></span><small id="st">Memuat…</small><a id="lgs" href="#" target="_blank" rel="noopener">Buka langsung di browser</a><div id="off" style="display:none;flex-direction:column;gap:8px"><span>📴 Tidak ada sinyal – SASANDO utama perlu internet.<br>Kamera STA &amp; Jelajah tetap bisa dipakai:</span><a class="ob" href="lapangan.html#m=kamera">📷 Kamera STA</a><a class="ob" href="lapangan.html#m=jelajah">🧭 Mode Jelajah</a></div></div>
+<div id="muat"><img src="icon-192-v3.png" alt=""><b>SASANDO</b><span class="id3"><span>Sistem Analisis &amp; Sandingan Data Operasional</span><span>Satker Pelaksanaan Jalan Nasional</span><span>Wilayah II Provinsi NTT</span></span><small id="st">Memuat…</small><small id="ios" style="display:none;max-width:300px;color:#F2C14E"></small><a id="lgs" href="#" target="_blank" rel="noopener">Buka langsung di browser</a><div id="off" style="display:none;flex-direction:column;gap:8px"><span>📴 Tidak ada sinyal – SASANDO utama perlu internet.<br>Kamera STA &amp; Jelajah tetap bisa dipakai:</span><a class="ob" href="lapangan.html#m=kamera">📷 Kamera STA</a><a class="ob" href="lapangan.html#m=jelajah">🧭 Mode Jelajah</a></div></div>
 <script src="config.js"></script>
 <script>
 (function () {
@@ -91,7 +91,7 @@
     }
     if (e.data.sasandoNotifKirim && notifPerm_() === 'granted') {
       var judul = String(e.data.sasandoNotifKirim.t || 'SASANDO').slice(0, 120);
-      var opsi = { body: String((e.data.sasandoNotifKirim.o && e.data.sasandoNotifKirim.o.body) || '').slice(0, 240), tag: String((e.data.sasandoNotifKirim.o && e.data.sasandoNotifKirim.o.tag) || 'sasando').slice(0, 80), icon: 'icon-192-v2.png' };
+      var opsi = { body: String((e.data.sasandoNotifKirim.o && e.data.sasandoNotifKirim.o.body) || '').slice(0, 240), tag: String((e.data.sasandoNotifKirim.o && e.data.sasandoNotifKirim.o.tag) || 'sasando').slice(0, 80), icon: 'icon-192-v3.png' };
       try {
         if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
           navigator.serviceWorker.getRegistration().then(function (g) { if (g) g.showNotification(judul, opsi); else new Notification(judul, opsi); }).catch(function () { new Notification(judul, opsi); });
@@ -108,7 +108,8 @@
     if (ios && sa && !localStorage.getItem('sasIkonV2')) { var bn = document.createElement('div'); bn.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9999;background:#14274A;color:#fff;padding:10px 12px;border-radius:10px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3)';
       bn.innerHTML = '<b>Ikon SASANDO diperbarui.</b> Di iPhone/iPad ikon Layar Utama tidak berubah sendiri: tekan lama ikon → Hapus Aplikasi, lalu buka sasando-pu.github.io di Safari → Bagikan → Tambah ke Layar Utama. Login & data tidak hilang. <a href="#" style="color:#F2C14E;font-weight:bold;margin-left:6px">Mengerti</a>';
       bn.querySelector('a').onclick = function (ev) { ev.preventDefault(); try { localStorage.setItem('sasIkonV2', '1'); } catch (er) { } bn.remove(); }; document.body.appendChild(bn); } } catch (er) { }
-  setTimeout(function () { lg.style.display = 'inline'; st.textContent = 'Masih memuat… periksa koneksi internet.'; }, 12000);
+  lg.style.display = 'inline';
+  setTimeout(function () { st.textContent = 'Masih memuat… periksa koneksi internet.'; }, 12000);
   /* v4.74 K11: tanpa sinyal → tawarkan Kamera & Jelajah (bekerja offline dengan data tersimpan di HP) */
   function cekOff() { var off = !navigator.onLine, adaTok = false; try { adaTok = !!localStorage.getItem('lapTok'); } catch (e) { }
     var d = document.getElementById('off'); if (!d) return; d.style.display = off && adaTok ? 'flex' : 'none';
@@ -117,5 +118,6 @@
   f.addEventListener('load', function () { if (navigator.onLine) f.dataset.ok = '1'; });
 })();
 </script>
+<script>(function(){var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone;if(!ios)return;var e=document.getElementById('ios');e.style.display='block';e.textContent='iPhone: jika ikon lama masih muncul, hapus ikon SASANDO dari layar utama, lalu buka halaman ini di Safari › Bagikan › Tambah ke Layar Utama.';})();</script>
 </body>
 </html>
