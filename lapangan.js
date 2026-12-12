@@ -224,7 +224,7 @@ function siapData(cb) { var go = function () { if (!S.idx) S.idx = bangunIdx(S.d
 /* ---------- Kamera STA */
 var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function opsiBawaan() { return { letak: 'kiri', ukuran: 'sedang', sta: 'tepat', peta: true, jbt: true, arah: true, kirim: true, simpanOto: !IOS, capNama: true, capInst: true, capTeks: '',
-  logoPos: 'ka', logoUk: 'sedang', logoAlpha: 0, logoPutih: false, logoAmbang: 235, sasPos: 'ka2', sasUk: 'sedang', sasAlpha: 0, rotMan: 'auto', kotakAlpha: 28, kirimMode: 'tunda', waktu: 'jam' }; }
+  logoPos: 'ki', logoUk: 'sedang', logoAlpha: 0, logoPutih: false, logoAmbang: 235, sasPos: 'ka2', sasUk: 'sedang', sasAlpha: 0, rotMan: 'auto', kotakAlpha: 28, kirimMode: 'tunda', waktu: 'jam' }; }
 S.opsi = Object.assign(opsiBawaan(), S.opsi);
 if (S.opsi.kirim === false && S.opsi.kirimMode === 'tunda' && !/kirimMode/.test(LS.getItem('lapOpsi') || '')) S.opsi.kirimMode = 'tidak';   /* v4.74: pengaturan lama "tidak dikirim" tetap */
 function simpanOpsi(kirim) { LS.setItem('lapOpsi', JSON.stringify(S.opsi)); if (kirim && S.t && navigator.onLine) api({ api: 'setel', t: S.t, simpan: JSON.stringify(S.opsi) }).catch(function () { }); }
@@ -287,6 +287,7 @@ function hariWita(d) { var w = new Date(d.getTime() + (8 * 60 + d.getTimezoneOff
   return { teks: H[w.getDay()] + ', ' + pad(w.getDate(), 2) + '/' + pad(w.getMonth() + 1, 2) + '/' + w.getFullYear() + ' ' + pad(w.getHours(), 2) + ':' + pad(w.getMinutes(), 2) + ' WITA', exif: w.getFullYear() + ':' + pad(w.getMonth() + 1, 2) + ':' + pad(w.getDate(), 2) + ' ' + pad(w.getHours(), 2) + ':' + pad(w.getMinutes(), 2) + ':' + pad(w.getSeconds(), 2),
     file: w.getFullYear() + '-' + pad(w.getMonth() + 1, 2) + '-' + pad(w.getDate(), 2) + '_' + pad(w.getHours(), 2) + pad(w.getMinutes(), 2) + pad(w.getSeconds(), 2) }; }
 var LOGO = new Image(); LOGO.src = 'icon-192-v2.png';
+var LOGOPU = new Image(); LOGOPU.src = 'logo-pu.svg';   /* v6.11 D: logo PU berdampingan dengan logo SASANDO di sisi paling luar */
 function stempel(src, W, H, rot) {
   var o = S.kini || hitung() || {}, now = new Date(), wt = hariWita(now), ket = ($('kKet') && $('kKet').value || '').trim(), O = S.opsi, Lk = lokasiTeks(o);
   var mx = 2400, sk = Math.min(1, mx / Math.max(W, H)), w0 = Math.round(W * sk), h0 = Math.round(H * sk), samping = rot === 90 || rot === 270;
@@ -328,9 +329,12 @@ function gambarCap(c, W, H, o, ket, wt) {
     var x = /ki/.test(pos) ? m3 : W - w - m3, y = /-b$/.test(pos) ? H - h - m3 : m3; return { x: x, y: y, w: w, h: h, img: img, a: 1 - (alpha || 0) / 100 }; };
   var Lg = S.logo ? gambarLogo(S.logo, { ka: 'ka', ki: 'ki', kab: 'ka-b', kib: 'ki-b' }[O.logoPos] || 'ka', O.logoUk, O.logoAlpha, W * 0.35) : 0;
   var sp = O.sasPos === 'ka2' ? 'ka' : ({ ka: 'ka', ki: 'ki', kab: 'ka-b', kib: 'ki-b', tidak: 'tidak' }[O.sasPos] || 'ka'), Sg = gambarLogo(LOGO, sp, O.sasUk, O.sasAlpha);
-  if (Lg && Sg && Math.abs(Lg.y - Sg.y) < 5 && Math.abs((Lg.x + Lg.w / 2) - (Sg.x + Sg.w / 2)) < (Lg.w + Sg.w) / 2) { if (/ki/.test(sp)) Sg.x = Lg.x + Lg.w + pdg; else Sg.x = Lg.x - Sg.w - pdg; }   /* jangan bertumpuk */
-  [Lg, Sg].forEach(function (g) { if (g && g.x < bx + bw && g.x + g.w > bx && g.y < by + bh && g.y + g.h > by) g.y = /atas/.test(O.letak) ? by + bh + pdg : by - g.h - pdg; });   /* logo tidak menutup kotak cap */
-  [Lg, Sg].forEach(function (g) { if (!g) return; try { c.globalAlpha = g.a; c.drawImage(g.img, g.x, g.y, g.w, g.h); c.globalAlpha = 1; } catch (e) { } });
+  var PUg = (sp !== 'tidak' && LOGOPU.width && Sg) ? gambarLogo(LOGOPU, sp, O.sasUk, 0) : 0;
+  if (PUg) { if (/ki/.test(sp)) { PUg.x = m3; Sg.x = PUg.x + PUg.w + pdg; } else { PUg.x = W - PUg.w - m3; Sg.x = PUg.x - Sg.w - pdg; } PUg.y = Sg.y; Sg.y = Sg.y; 
+    if (Lg && Math.abs(Lg.y - Sg.y) < 5 && /ki/.test(sp) === /ki/.test(O.logoPos || 'ki')) { if (/ki/.test(sp)) Lg.x = Sg.x + Sg.w + pdg; else Lg.x = Sg.x - Lg.w - pdg; } }   /* logo pengguna tidak bertumpuk: bergeser ke dalam bila satu sisi */
+  else if (Lg && Sg && Math.abs(Lg.y - Sg.y) < 5 && Math.abs((Lg.x + Lg.w / 2) - (Sg.x + Sg.w / 2)) < (Lg.w + Sg.w) / 2) { if (/ki/.test(sp)) Sg.x = Lg.x + Lg.w + pdg; else Sg.x = Lg.x - Sg.w - pdg; }   /* jangan bertumpuk */
+  [Lg, Sg, PUg].forEach(function (g) { if (g && g.x < bx + bw && g.x + g.w > bx && g.y < by + bh && g.y + g.h > by) g.y = /atas/.test(O.letak) ? by + bh + pdg : by - g.h - pdg; });   /* logo tidak menutup kotak cap */
+  [Lg, Sg, PUg].forEach(function (g) { if (!g) return; try { c.globalAlpha = g.a; c.drawImage(g.img, g.x, g.y, g.w, g.h); c.globalAlpha = 1; } catch (e) { } });
 }
 function kotak(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function petaMini(c, x, y, s, o) { c.save(); c.fillStyle = '#F3F4F6'; kotak(c, x, y, s, s, 8); c.fill(); c.clip(); var ada = false;
