@@ -2,7 +2,7 @@
    Menyimpan kerangka peluncur & halaman Lapangan (kamera, jelajah) agar bisa dipakai tanpa sinyal.
    Data SASANDO tidak disimpan di sini: data lapangan disimpan halaman Lapangan di HP (IndexedDB) setelah login.
    Ubin peta hanya yang pernah dilihat (maks. 1500), tidak diunduh massal. */
-var C = 'sasando-peluncur-v66.1', CT = 'sasando-ubin-v1', MAKS_UBIN = 1500;
+var C = 'sasando-peluncur-v67.1', CT = 'sasando-ubin-v1', MAKS_UBIN = 1500;
 var A = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192-v2.png', './icon-512-v2.png', './icon-maskable-512-v2.png', './apple-touch-icon-v2.png', './lapangan.html', './lapangan.js', './lapangan.css',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(C).then(function (c) { return Promise.all(A.map(function (u) { return c.add(u).catch(function () { }); })); }).then(function () { return self.skipWaiting(); })); });
