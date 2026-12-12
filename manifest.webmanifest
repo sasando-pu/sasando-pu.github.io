@@ -10,12 +10,12 @@
   "theme_color": "#1F3864",
   "lang": "id",
   "shortcuts": [
-    { "name": "Kamera STA", "short_name": "Kamera STA", "url": "./lapangan.html#m=kamera", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "Mode Jelajah", "short_name": "Jelajah", "url": "./lapangan.html#m=jelajah", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    { "name": "Kamera STA", "short_name": "Kamera STA", "url": "./lapangan.html#m=kamera", "icons": [{ "src": "icon-192-v2.png", "sizes": "192x192" }] },
+    { "name": "Mode Jelajah", "short_name": "Jelajah", "url": "./lapangan.html#m=jelajah", "icons": [{ "src": "icon-192-v2.png", "sizes": "192x192" }] }
   ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icon-192-v2.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-v2.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512-v2.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

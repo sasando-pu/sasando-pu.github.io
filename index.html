@@ -24,8 +24,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://sasando-pu.github.io/og.jpg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
 <style>
   html,body{margin:0;height:100%;background:#1F3864;overflow:hidden}
   #f{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0;background:#fff;padding-top:env(safe-area-inset-top);box-sizing:border-box}
@@ -41,7 +41,7 @@
 </style>
 </head>
 <body>
-<div id="muat"><img src="icon-192.png" alt=""><b>SASANDO</b><span class="id3"><span>Sistem Analisis &amp; Sandingan Data Operasional</span><span>Satker Pelaksanaan Jalan Nasional</span><span>Wilayah II Provinsi NTT</span></span><small id="st">Memuat…</small><a id="lgs" href="#" target="_blank" rel="noopener">Buka langsung di browser</a><div id="off" style="display:none;flex-direction:column;gap:8px"><span>📴 Tidak ada sinyal – SASANDO utama perlu internet.<br>Kamera STA &amp; Jelajah tetap bisa dipakai:</span><a class="ob" href="lapangan.html#m=kamera">📷 Kamera STA</a><a class="ob" href="lapangan.html#m=jelajah">🧭 Mode Jelajah</a></div></div>
+<div id="muat"><img src="icon-192-v2.png" alt=""><b>SASANDO</b><span class="id3"><span>Sistem Analisis &amp; Sandingan Data Operasional</span><span>Satker Pelaksanaan Jalan Nasional</span><span>Wilayah II Provinsi NTT</span></span><small id="st">Memuat…</small><a id="lgs" href="#" target="_blank" rel="noopener">Buka langsung di browser</a><div id="off" style="display:none;flex-direction:column;gap:8px"><span>📴 Tidak ada sinyal – SASANDO utama perlu internet.<br>Kamera STA &amp; Jelajah tetap bisa dipakai:</span><a class="ob" href="lapangan.html#m=kamera">📷 Kamera STA</a><a class="ob" href="lapangan.html#m=jelajah">🧭 Mode Jelajah</a></div></div>
 <script src="config.js"></script>
 <script>
 (function () {
@@ -49,6 +49,7 @@
   var u = window.SASANDO_URL || '', st = document.getElementById('st'), lg = document.getElementById('lgs');
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u)) { st.textContent = 'Alamat SASANDO belum diisi di config.js (lihat README).'; return; }
   lg.href = u;
+  try { var la = new URLSearchParams(location.search).get('lapauto'); if (la) sessionStorage.setItem('lapAuto', /^(kamera|jelajah)$/.test(la) ? la : 'menu'); } catch (er) { }   /* v6.6 B1 */
   var q = location.search && location.search.length > 1 ? (u.indexOf('?') < 0 ? '?' : '&') + location.search.slice(1) : '';
   var f = document.createElement('iframe'); f.id = 'f'; f.src = u + q; f.title = 'SASANDO';
   f.allow = 'clipboard-read; clipboard-write; fullscreen; web-share';   /* v4.70: kamera & lokasi hanya di halaman Lapangan, diminta saat fiturnya dibuka */
@@ -72,8 +73,10 @@
     if (!/^https:\/\/([\w-]+\.)*(googleusercontent\.com|google\.com)$/.test(e.origin) || !e.data) return;
     var dariIframe = false; try { var w = e.source; while (w && w !== window) { if (w === f.contentWindow) { dariIframe = true; break; } if (w === w.parent) break; w = w.parent; } } catch (er) {}
     if (!dariIframe) return;
-    if (e.data.sasandoPing) { if (SUMBER.indexOf(e.source) < 0) SUMBER.push(e.source); var pwaTok = ''; try { pwaTok = localStorage.getItem('sasando_pwa_tok') || ''; } catch (er) { } try { e.source.postMessage({ sasandoPong: 1, aman: inset(), tinggi: window.innerHeight, notifPerm: notifPerm_(), tok: pwaTok }, '*'); } catch (er) { } return; }
+    if (e.data.sasandoPing) { if (SUMBER.indexOf(e.source) < 0) SUMBER.push(e.source); var pwaTok = ''; try { pwaTok = localStorage.getItem('sasando_pwa_tok') || ''; } catch (er) { } try { var minta = false; try { minta = !!sessionStorage.getItem('lapAuto'); } catch (er) { } e.source.postMessage({ sasandoPong: 1, aman: inset(), tinggi: window.innerHeight, notifPerm: notifPerm_(), tok: pwaTok, mintaLapTok: minta }, '*'); } catch (er) { } return; }
     if (e.data.sasandoSimpanTok) { try { localStorage.setItem('sasando_pwa_tok', String(e.data.sasandoSimpanTok || '')); } catch (er) { } return; }
+    if (e.data.sasandoLapTok) { var lt = String(e.data.sasandoLapTok || '').replace(/[^a-f0-9]/gi, ''); if (lt.length >= 32) { try { localStorage.setItem('lapTok', lt); } catch (er) { }   /* v6.6 B1: token Lapangan akun yang login */
+        var am = ''; try { am = sessionStorage.getItem('lapAuto') || ''; sessionStorage.removeItem('lapAuto'); } catch (er) { } if (am) location.href = 'lapangan.html#t=' + lt + (/^(kamera|jelajah)$/.test(am) ? '&m=' + am : ''); } return; }
     if (e.data.sasandoHapusTok) { try { localStorage.removeItem('sasando_pwa_tok'); } catch (er) { } return; }
     if (e.data.sasandoNotifIzin) {
       if (!('Notification' in window)) { try { e.source.postMessage({ sasandoNotifHasil: 'unsupported' }, '*'); } catch (er) { } return; }
@@ -88,7 +91,7 @@
     }
     if (e.data.sasandoNotifKirim && notifPerm_() === 'granted') {
       var judul = String(e.data.sasandoNotifKirim.t || 'SASANDO').slice(0, 120);
-      var opsi = { body: String((e.data.sasandoNotifKirim.o && e.data.sasandoNotifKirim.o.body) || '').slice(0, 240), tag: String((e.data.sasandoNotifKirim.o && e.data.sasandoNotifKirim.o.tag) || 'sasando').slice(0, 80), icon: 'icon-192.png' };
+      var opsi = { body: String((e.data.sasandoNotifKirim.o && e.data.sasandoNotifKirim.o.body) || '').slice(0, 240), tag: String((e.data.sasandoNotifKirim.o && e.data.sasandoNotifKirim.o.tag) || 'sasando').slice(0, 80), icon: 'icon-192-v2.png' };
       try {
         if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
           navigator.serviceWorker.getRegistration().then(function (g) { if (g) g.showNotification(judul, opsi); else new Notification(judul, opsi); }).catch(function () { new Notification(judul, opsi); });
@@ -100,6 +103,11 @@
       var tj = String(e.data.tj || '').slice(0, 140);   /* v4.76 J12 */
       location.href = 'lapangan.html' + (t || m ? '#' + (t ? 't=' + t : '') + (m ? (t ? '&' : '') + 'm=' + m : '') + (tj ? '&tj=' + encodeURIComponent(tj) : '') : ''); }
   });
+  /* v6.6 E: ikon baru – iPhone/iPad perlu menambah ulang ke Layar Utama (sekali tampil) */
+  try { var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), sa = window.navigator.standalone === true;
+    if (ios && sa && !localStorage.getItem('sasIkonV2')) { var bn = document.createElement('div'); bn.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9999;background:#14274A;color:#fff;padding:10px 12px;border-radius:10px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3)';
+      bn.innerHTML = '<b>Ikon SASANDO diperbarui.</b> Di iPhone/iPad ikon Layar Utama tidak berubah sendiri: tekan lama ikon → Hapus Aplikasi, lalu buka sasando-pu.github.io di Safari → Bagikan → Tambah ke Layar Utama. Login & data tidak hilang. <a href="#" style="color:#F2C14E;font-weight:bold;margin-left:6px">Mengerti</a>';
+      bn.querySelector('a').onclick = function (ev) { ev.preventDefault(); try { localStorage.setItem('sasIkonV2', '1'); } catch (er) { } bn.remove(); }; document.body.appendChild(bn); } } catch (er) { }
   setTimeout(function () { lg.style.display = 'inline'; st.textContent = 'Masih memuat… periksa koneksi internet.'; }, 12000);
   /* v4.74 K11: tanpa sinyal → tawarkan Kamera & Jelajah (bekerja offline dengan data tersimpan di HP) */
   function cekOff() { var off = !navigator.onLine, adaTok = false; try { adaTok = !!localStorage.getItem('lapTok'); } catch (e) { }

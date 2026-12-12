@@ -167,7 +167,8 @@ function layar(m) { S.mode = m; $('bKembali').classList.toggle('hide', m === 'me
   if (m === 'masuk') return lMasuk(); if (m === 'menu') return lMenu(); if (m === 'kamera') return siapData(lKamera); if (m === 'jelajah') return siapData(lJelajah); if (m === 'data') return lData(); if (m === 'antre') return lAntre(); if (m === 'cap') return lCap(); if (m === 'fotosaya') return lFotoSaya(); if (m === 'perjalanan') return lPerjalanan(); }
 function lMasuk(pesan) {
   app.innerHTML = '<div class="kartu"><h2>Masuk SASANDO Lapangan</h2>' + id3() + '<div class="note">Untuk kontraktor, konsultan, pemda & mitra: Kamera STA dan Mode Jelajah ruas jalan nasional PJN Wilayah II NTT.</div>' + (pesan ? '<div class="msg ' + (pesan.ok ? 'ok' : pesan.inf ? 'inf' : 'err') + '">' + pesan.t + '</div>' : '') +
-    '<button class="btn lebar" id="lTanpa" style="margin-top:8px">Langsung Pakai (Tanpa Isi Data)</button>' +
+    '<button class="btn lebar" id="lSambung" style="margin-top:8px">🔗 Sambungkan akun SASANDO</button><div class="note" style="text-align:center">Untuk pegawai/PPK yang sudah login di aplikasi SASANDO – langsung memakai akun itu.</div>' +
+    '<button class="btn o lebar" id="lTanpa" style="margin-top:8px">Langsung Pakai (Tanpa Isi Data)</button>' +
     '<div class="note" style="margin:10px 0 6px;text-align:center">— atau masuk / daftar dengan data &amp; email (opsional) —</div>' +
     '<label>Nama lengkap</label><input id="lN" autocomplete="name" value="' + esc(LS.getItem('lapNama') || '') + '">' +
     '<label>Jenis</label><select id="lJ">' + JENIS.map(function (j) { return '<option>' + j + '</option>'; }).join('') + '</select>' +
@@ -176,6 +177,7 @@ function lMasuk(pesan) {
     '<button class="btn o lebar" id="lMasuk">Masuk dengan Data / Email</button></div>' +
     (terpasang() ? '' : '<div class="kartu">' + panduanPasang() + '</div>');
   if ($('bPasang')) $('bPasang').onclick = pasangSekarang;
+  if ($('lSambung')) $('lSambung').onclick = function () { location.href = 'index.html?menu=lapangan&lapauto=' + (AWAL || 'kamera'); };   /* v6.6 B1 */
   function jalankanMasuk(btn, nama, jenis, inst, email) {
     var old = btn.textContent; btn.disabled = true; btn.textContent = 'Memproses…';
     if (nama) LS.setItem('lapNama', nama); if (inst) LS.setItem('lapInst', inst); if (email) LS.setItem('lapEmail', email);
@@ -189,7 +191,7 @@ function lMasuk(pesan) {
 function simpanTok(t) { S.t = t; LS.setItem('lapTok', t); }
 function muatProfil() { app.innerHTML = '<div class="muat">Memeriksa akun…</div>';
   api({ api: 'cek', t: S.t }).then(function (o) { S.prof = o; LS.setItem('lapProf', JSON.stringify(o)); $('hdrU').textContent = o.nama + (o.tingkat === 'penuh' ? ' · akun SASANDO' : o.instansi ? ' · ' + o.instansi : ''); muatSetel(); lanjutAwal(); })
-    .catch(function (e) { if (/LOGIN/.test(e.message)) { LS.removeItem('lapTok'); S.t = ''; return lMasuk({ t: 'Sesi berakhir – masuk lagi.' }); }
+    .catch(function (e) { if (/LOGIN/.test(e.message)) { LS.removeItem('lapTok'); S.t = ''; return lMasuk({ t: 'Sesi lapangan berakhir. Bila Anda sudah login di SASANDO, ketuk “Sambungkan akun SASANDO”.', sambung: 1 }); }
       var p = null; try { p = JSON.parse(LS.getItem('lapProf') || 'null'); } catch (er) { } if (p) { S.prof = p; $('hdrU').textContent = p.nama + ' · offline'; lanjutAwal(); } else lMasuk({ t: 'Tidak bisa menghubungi SASANDO: ' + esc(e.message) }); }); }
 var AWAL = null, AWAL_TJ = null;   /* v4.76 J12: tujuan dari popup peta SASANDO (#m=jelajah&tj=lat,lon,nama) */
 function lanjutAwal() { kirimAntre(); var m = AWAL; AWAL = null; layar(m || 'menu');
@@ -284,7 +286,7 @@ function jepret() { var v = $('kv'); if (!S.stream || !v || !v.videoWidth) { $('
 function hariWita(d) { var w = new Date(d.getTime() + (8 * 60 + d.getTimezoneOffset()) * 60000), H = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu'];
   return { teks: H[w.getDay()] + ', ' + pad(w.getDate(), 2) + '/' + pad(w.getMonth() + 1, 2) + '/' + w.getFullYear() + ' ' + pad(w.getHours(), 2) + ':' + pad(w.getMinutes(), 2) + ' WITA', exif: w.getFullYear() + ':' + pad(w.getMonth() + 1, 2) + ':' + pad(w.getDate(), 2) + ' ' + pad(w.getHours(), 2) + ':' + pad(w.getMinutes(), 2) + ':' + pad(w.getSeconds(), 2),
     file: w.getFullYear() + '-' + pad(w.getMonth() + 1, 2) + '-' + pad(w.getDate(), 2) + '_' + pad(w.getHours(), 2) + pad(w.getMinutes(), 2) + pad(w.getSeconds(), 2) }; }
-var LOGO = new Image(); LOGO.src = 'icon-192.png';
+var LOGO = new Image(); LOGO.src = 'icon-192-v2.png';
 function stempel(src, W, H, rot) {
   var o = S.kini || hitung() || {}, now = new Date(), wt = hariWita(now), ket = ($('kKet') && $('kKet').value || '').trim(), O = S.opsi, Lk = lokasiTeks(o);
   var mx = 2400, sk = Math.min(1, mx / Math.max(W, H)), w0 = Math.round(W * sk), h0 = Math.round(H * sk), samping = rot === 90 || rot === 270;
