@@ -195,7 +195,7 @@ function lMasuk(pesan) {
       .catch(function (x) { b.disabled = false; b.textContent = old; toast(esc(x.message), 6000); }); };
   $('lVerif').onclick = function () { var b = this, k = $('lK').value.replace(/\D/g, ''); if (k.length !== 6) { toast('Kode harus 6 digit.', 3000); return; }
     b.disabled = true; b.textContent = 'Memeriksa…';
-    api({ api: 'verif', email: $('lE').value.trim(), kode: k }).then(function (o) { if (o.t) { simpanTok(o.t); muatProfil(); } else { b.disabled = false; b.textContent = 'Verifikasi & masuk'; toast(esc(o.pesan || 'Belum bisa masuk.'), 6000); } })
+    api({ api: 'verif', email: $('lE').value.trim(), kode: k, ua: (navigator.userAgent.match(/\(([^)]+)\)/) || ['', ''])[1] }).then(function (o) { if (o.t) { simpanTok(o.t); LS.setItem('lapEmail', o.email || ''); toast('Berhasil masuk – akun tersimpan di HP ini (' + (o.hari || 180) + ' hari, diperpanjang tiap dibuka).', 5000); muatProfil(); } else { b.disabled = false; b.textContent = 'Verifikasi & masuk'; toast(esc(o.pesan || 'Belum bisa masuk.'), 6000); } })
       .catch(function (x) { b.disabled = false; b.textContent = 'Verifikasi & masuk'; toast(esc(x.message), 6000); }); };
   $('lTanpa').onclick = function () { jalankanMasuk(this, 'Tim Lapangan', 'Lainnya', 'Lapangan', ''); };
 }
