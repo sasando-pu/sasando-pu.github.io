@@ -70,9 +70,9 @@ function hitung() {
   o.dekat = pr.d <= 50; o.w2 = !!r.w2; o.luar = !o.dekat || !o.w2; o.sat = r.sat || ''; o.staAda = pr.sta != null;
   o.rid = pr.id; o.ruas = r.n; o.ppk = r.ppk; o.sta = pr.sta; o.segArah = pr.arah; o.titik = pr.q;
   if (!o.dekat) { o.ke = arahMataAngin(p.lat, p.lon, pr.q); }
-  var h = p.spd > 2 && p.head != null ? p.head : (S.mode === 'kamera' ? S.kompas : (S.lastHead != null && Date.now() - S.lastHeadT < 120e3 ? S.lastHead : S.kompas));
-  if (p.spd > 2 && p.head != null) { S.lastHead = p.head; S.lastHeadT = Date.now(); }
-  o.head = h; o.sumberArah = p.spd > 2 && p.head != null ? 'GPS' : h != null ? 'kompas' : '';
+  var minV = S.tanpaKompas ? 0.8 : 2, h = p.spd > minV && p.head != null ? p.head : (S.mode === 'kamera' && !S.tanpaKompas ? S.kompas : (S.lastHead != null && Date.now() - S.lastHeadT < 120e3 ? S.lastHead : S.kompas));
+  if (p.spd > minV && p.head != null) { S.lastHead = p.head; S.lastHeadT = Date.now(); }
+  o.head = h; o.sumberArah = h != null && (S.tanpaKompas || (p.spd > 2 && p.head != null)) ? 'GPS' : h != null ? 'kompas' : '';
   o.arah = o.dekat ? arahTeks(h, pr.arah) : ''; o.naik = o.arah === 'Normal' ? true : o.arah === 'Opposite' ? false : null;
   o.lsr = []; o.paket = []; o.diAtas = null; o.jNaik = null; o.jTurun = null;
   o.posko = S.idx.posko.filter(function (t) { var a = xy(t.lat, t.lon), b = xy(p.lat, p.lon); return Math.hypot(a[0] - b[0], a[1] - b[1]) <= 3000; })[0] || null;
@@ -141,7 +141,9 @@ function cekSensor(ms) { return new Promise(function (ok) { var r = { o: 0, oa: 
   setTimeout(function () { window.removeEventListener('deviceorientationabsolute', on); window.removeEventListener('deviceorientation', on); window.removeEventListener('devicemotion', gr); try { if (gs) gs.stop(); } catch (e) { } ok(r); }, ms || 2500); }); }
 function periksaIzin(tampilkanSelalu) { if (!HP && !tampilkanSelalu) return;
   Promise.all([izinStatus(), cekSensor()]).then(function (x) { var z = x[0], s = x[1], bl = function (v) { return v === 'granted' || (v === '?') || false; };
-    var L = [['kam', 'Kamera', bl(z.kam) || !!S.okKam, z.kam], ['gps', 'Lokasi (GPS)', bl(z.gps) || !!S.pos, z.gps], ['gerak', 'Sensor gerak', s.m > 0, ''], ['kompas', 'Kompas (arah)', s.h != null || (S.kompas != null && Date.now() - S.kompasT < 4000), '']];
+    if (s.m > 0 && s.h == null && s.a == null && /NotReadableError/.test(s.gen)) { S.tanpaKompas = true; if (!S._tkToast) { S._tkToast = 1; toast('HP ini tanpa kompas – arah diambil dari gerak GPS saat berjalan.', 5000); } }   /* v6.22 */
+    else if (s.h != null) S.tanpaKompas = false;
+    var L = [['kam', 'Kamera', bl(z.kam) || !!S.okKam, z.kam], ['gps', 'Lokasi (GPS)', bl(z.gps) || !!S.pos, z.gps], ['gerak', 'Sensor gerak', s.m > 0, ''], ['kompas', 'Kompas (arah)', s.h != null || !!S.tanpaKompas || (S.kompas != null && Date.now() - S.kompasT < 4000), '']];
     var kurang = L.filter(function (k) { return !k[2]; }); var lama = $('izinM'); if (lama) lama.remove();
     if (!kurang.length) { if (tampilkanSelalu) toast('✓ Kamera, lokasi, sensor gerak & kompas berjalan.', 3000); return; }
     var sensorKurang = kurang.some(function (k) { return k[0] === 'gerak' || k[0] === 'kompas'; }), adaReq = window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function';
@@ -354,7 +356,7 @@ function lKamera() {
   $('kRotT').textContent = rl[S.opsi.rotMan] || rl.auto; $('kRot').onclick = function () { S.opsi.rotMan = ur[(ur.indexOf(S.opsi.rotMan) + 1) % 3]; $('kRotT').textContent = rl[S.opsi.rotMan]; simpanOpsi(); putarInfo(); toast('Orientasi foto:' + rl[S.opsi.rotMan], 1800); };
   var arahTulis = function () { var h = S.opsi.petaArah === 'hadap'; $('kArahT').innerHTML = h ? '⬆<small>Arah hadap</small>' : '🧭<small>Utara</small>'; $('kArah').setAttribute('aria-label', h ? 'Peta mengikuti arah hadap – ketuk untuk kunci utara' : 'Peta utara di atas – ketuk untuk kunci arah hadap'); $('kArah').classList.toggle('on', h); };
   arahTulis(); d.addEventListener('click', izinSensor, { once: true }); $('kArah').onclick = function () { izinSensor(); S.opsi.petaArah = S.opsi.petaArah === 'hadap' ? 'utara' : 'hadap'; arahTulis(); simpanOpsi(true); lapisan();
-    toast(S.kompas == null ? 'Kompas HP belum terbaca – peta tetap utara di atas.' : S.opsi.petaArah === 'hadap' ? 'Arah hadap dikunci: peta yang berputar.' : 'Utara dikunci: penunjuk arah yang berputar.', 3000); };
+    toast(S.kompas == null ? (S.tanpaKompas ? 'HP ini tanpa kompas – peta tetap utara di atas.' : 'Kompas HP belum terbaca – peta tetap utara di atas.') : S.opsi.petaArah === 'hadap' ? 'Arah hadap dikunci: peta yang berputar.' : 'Utara dikunci: penunjuk arah yang berputar.', 3000); };
   $('kKet').oninput = lapisan; $('kv').addEventListener('loadedmetadata', lapisan); $('kv').addEventListener('resize', lapisan);
   mulaiGps(); kompasMulai(); wake(true); S.rot = 0; putarInfo(); if (!S._periksaKam) { S._periksaKam = 1; setTimeout(function () { if (S.mode === 'kamera') periksaIzin(); }, 1500); }
   if (S.stream && S.stream.getTracks().some(function (t) { return t.readyState === 'live'; })) { clearTimeout(S.streamT); $('kv').srcObject = S.stream; }

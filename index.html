@@ -64,7 +64,6 @@
   function inset() { var c = getComputedStyle(aman); return { t: parseFloat(c.paddingTop) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0, r: parseFloat(c.paddingRight) || 0 }; }
   function ukur() { var de = document.documentElement.clientHeight || window.innerHeight, vv = window.visualViewport ? Math.round(window.visualViewport.height) : de, sh = (window.screen && Math.max(screen.height, screen.width)) || 9999;
     var h = Math.min(Math.max(de, vv), window.innerHeight || de, sh);   /* v4.75 U2: tinggi tidak boleh melebihi layar (setelah Kamera mendatar tinggi lama sempat terbawa) */
-    if (window.navigator.standalone === true && window.matchMedia('(orientation: portrait)').matches && window.screen) h = Math.max(h, Math.max(screen.width, screen.height));   /* v6.21: iPhone terpasang – bingkai sampai dasar layar */
     f.style.height = h + 'px';
     var x = inset(); SUMBER.forEach(function (w) { try { w.postMessage({ sasandoPong: 1, aman: x, tinggi: h }, '*'); } catch (e) { } }); }
   var ukurLagi = function () { ukur(); setTimeout(ukur, 300); setTimeout(ukur, 900); };
