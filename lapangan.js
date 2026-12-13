@@ -169,12 +169,14 @@ function lMasuk(pesan) {
   app.innerHTML = '<div class="kartu"><h2>Masuk SASANDO Lapangan</h2>' + id3() + '<div class="note">Untuk kontraktor, konsultan, pemda & mitra: Kamera STA dan Mode Jelajah ruas jalan nasional PJN Wilayah II NTT.</div>' + (pesan ? '<div class="msg ' + (pesan.ok ? 'ok' : pesan.inf ? 'inf' : 'err') + '">' + pesan.t + '</div>' : '') +
     '<button class="btn lebar" id="lSambung" style="margin-top:8px">🔗 Sambungkan akun SASANDO</button><div class="note" style="text-align:center">Untuk pegawai/PPK yang sudah login di aplikasi SASANDO – langsung memakai akun itu.</div>' +
     '<button class="btn o lebar" id="lTanpa" style="margin-top:8px">Langsung Pakai (Tanpa Isi Data)</button>' +
-    '<div class="note" style="margin:10px 0 6px;text-align:center">— atau masuk / daftar dengan data &amp; email (opsional) —</div>' +
+    '<div class="note" style="margin:10px 0 6px;text-align:center">— atau daftar / masuk dengan kode OTP email —</div>' +
     '<label>Nama lengkap</label><input id="lN" autocomplete="name" value="' + esc(LS.getItem('lapNama') || '') + '">' +
     '<label>Jenis</label><select id="lJ">' + JENIS.map(function (j) { return '<option>' + j + '</option>'; }).join('') + '</select>' +
     '<label>Perusahaan / instansi</label><input id="lI" autocomplete="organization" value="' + esc(LS.getItem('lapInst') || '') + '">' +
-    '<label>Email (opsional)</label><input id="lE" type="email" autocomplete="email" inputmode="email" value="' + esc(LS.getItem('lapEmail') || '') + '">' +
-    '<button class="btn o lebar" id="lMasuk">Masuk dengan Data / Email</button></div>' +
+    '<label>Email aktif</label><input id="lE" type="email" autocomplete="email" inputmode="email" value="' + esc(LS.getItem('lapEmail') || '') + '">' +
+    '<button class="btn o lebar" id="lMasuk">✉ Kirim kode OTP ke email</button>' +
+    '<div id="lOtp" class="hide"><label>Kode OTP (6 digit, berlaku 10 menit)</label><input id="lK" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" style="letter-spacing:6px;font-size:20px;text-align:center">' +
+    '<button class="btn lebar" id="lVerif">Verifikasi &amp; masuk</button><div class="note" style="text-align:center">Tidak menerima? Cek folder Spam, atau kirim ulang setelah 1 menit.</div></div></div>' +
     (terpasang() ? '' : '<div class="kartu">' + panduanPasang() + '</div>');
   if ($('bPasang')) $('bPasang').onclick = pasangSekarang;
   if ($('lSambung')) $('lSambung').onclick = function () { location.href = 'index.html?menu=lapangan&lapauto=' + (AWAL || 'kamera'); };   /* v6.6 B1 */
@@ -185,7 +187,16 @@ function lMasuk(pesan) {
       .then(function (o) { simpanTok(o.t); muatProfil(); })
       .catch(function (x) { btn.disabled = false; btn.textContent = old; toast('Gagal masuk: ' + esc(x.message), 6000); });
   }
-  $('lMasuk').onclick = function () { jalankanMasuk(this, $('lN').value.trim(), $('lJ').value, $('lI').value.trim(), $('lE').value.trim()); };
+  $('lMasuk').onclick = function () { var b = this, em = $('lE').value.trim(), nm = $('lN').value.trim(), ins = $('lI').value.trim();   /* v6.14: daftar/masuk via OTP email, tanpa verifikasi admin */
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) { toast('Isi email aktif untuk menerima kode.', 4000); return; }
+    if (nm) LS.setItem('lapNama', nm); if (ins) LS.setItem('lapInst', ins); LS.setItem('lapEmail', em);
+    var old = b.textContent; b.disabled = true; b.textContent = 'Mengirim kode…';
+    api({ api: 'kode', email: em, nama: nm, jenis: $('lJ').value, instansi: ins }).then(function () { b.disabled = false; b.textContent = '↻ Kirim ulang kode'; $('lOtp').classList.remove('hide'); $('lK').focus(); toast('Kode dikirim ke ' + esc(em), 5000); })
+      .catch(function (x) { b.disabled = false; b.textContent = old; toast(esc(x.message), 6000); }); };
+  $('lVerif').onclick = function () { var b = this, k = $('lK').value.replace(/\D/g, ''); if (k.length !== 6) { toast('Kode harus 6 digit.', 3000); return; }
+    b.disabled = true; b.textContent = 'Memeriksa…';
+    api({ api: 'verif', email: $('lE').value.trim(), kode: k }).then(function (o) { if (o.t) { simpanTok(o.t); muatProfil(); } else { b.disabled = false; b.textContent = 'Verifikasi & masuk'; toast(esc(o.pesan || 'Belum bisa masuk.'), 6000); } })
+      .catch(function (x) { b.disabled = false; b.textContent = 'Verifikasi & masuk'; toast(esc(x.message), 6000); }); };
   $('lTanpa').onclick = function () { jalankanMasuk(this, 'Tim Lapangan', 'Lainnya', 'Lapangan', ''); };
 }
 function simpanTok(t) { S.t = t; LS.setItem('lapTok', t); }
