@@ -49,6 +49,8 @@
   var u = window.SASANDO_URL || '', st = document.getElementById('st'), lg = document.getElementById('lgs');
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(u)) { st.textContent = 'Alamat SASANDO belum diisi di config.js (lihat README).'; return; }
   lg.href = u;
+  /* v6.17 A: HP akun lapangan (tanpa sesi SASANDO utama) → langsung ke Lapangan (Kamera & Jelajah), tanpa layar login user/sandi */
+  try { var sp = new URLSearchParams(location.search); if (!sp.get('utama') && !sp.get('lapauto') && localStorage.getItem('lapMode') === '1' && localStorage.getItem('lapTok') && !localStorage.getItem('sasando_pwa_tok')) { location.replace('lapangan.html'); return; } } catch (er) { }
   try { var la = new URLSearchParams(location.search).get('lapauto'); if (la) sessionStorage.setItem('lapAuto', /^(kamera|jelajah)$/.test(la) ? la : 'menu'); } catch (er) { }   /* v6.6 B1 */
   var q = location.search && location.search.length > 1 ? (u.indexOf('?') < 0 ? '?' : '&') + location.search.slice(1) : '';
   var f = document.createElement('iframe'); f.id = 'f'; f.src = u + q; f.title = 'SASANDO';
