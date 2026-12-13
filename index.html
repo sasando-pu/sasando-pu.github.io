@@ -64,6 +64,10 @@
   function inset() { var c = getComputedStyle(aman); return { t: parseFloat(c.paddingTop) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0, r: parseFloat(c.paddingRight) || 0 }; }
   function ukur() { var de = document.documentElement.clientHeight || window.innerHeight, vv = window.visualViewport ? Math.round(window.visualViewport.height) : de, sh = (window.screen && Math.max(screen.height, screen.width)) || 9999;
     var h = Math.min(Math.max(de, vv), window.innerHeight || de, sh);   /* v4.75 U2: tinggi tidak boleh melebihi layar (setelah Kamera mendatar tinggi lama sempat terbawa) */
+    /* v6.23: iPhone terpasang (standalone) melaporkan tinggi kurang setinggi status bar -> pakai 100vh untuk html, body & bingkai */
+    if (window.navigator.standalone === true && window.innerHeight > window.innerWidth) { var pv = document.createElement('div'); pv.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;visibility:hidden'; document.body.appendChild(pv); var hv = pv.offsetHeight; pv.remove();
+      if (hv > h && hv <= sh) { h = hv; document.documentElement.style.height = document.body.style.height = hv + 'px'; } }
+    else { document.documentElement.style.height = document.body.style.height = ''; }
     f.style.height = h + 'px';
     var x = inset(); SUMBER.forEach(function (w) { try { w.postMessage({ sasandoPong: 1, aman: x, tinggi: h }, '*'); } catch (e) { } }); }
   var ukurLagi = function () { ukur(); setTimeout(ukur, 300); setTimeout(ukur, 900); };
@@ -77,7 +81,7 @@
     if (!/^https:\/\/([\w-]+\.)*(googleusercontent\.com|google\.com)$/.test(e.origin) || !e.data) return;
     var dariIframe = false; try { var w = e.source; while (w && w !== window) { if (w === f.contentWindow) { dariIframe = true; break; } if (w === w.parent) break; w = w.parent; } } catch (er) {}
     if (!dariIframe) return;
-    if (e.data.sasandoPing) { if (SUMBER.indexOf(e.source) < 0) SUMBER.push(e.source); var pwaTok = ''; try { pwaTok = localStorage.getItem('sasando_pwa_tok') || ''; } catch (er) { } try { var minta = false; try { minta = !!sessionStorage.getItem('lapAuto'); } catch (er) { } e.source.postMessage({ sasandoPong: 1, aman: inset(), tinggi: window.innerHeight, notifPerm: notifPerm_(), tok: pwaTok, mintaLapTok: minta }, '*'); } catch (er) { } return; }
+    if (e.data.sasandoPing) { if (SUMBER.indexOf(e.source) < 0) SUMBER.push(e.source); var pwaTok = ''; try { pwaTok = localStorage.getItem('sasando_pwa_tok') || ''; } catch (er) { } try { var minta = false; try { minta = !!sessionStorage.getItem('lapAuto'); } catch (er) { } e.source.postMessage({ sasandoPong: 1, aman: inset(), tinggi: window.innerHeight, notifPerm: notifPerm_(), tok: pwaTok, mintaLapTok: minta, terpasang: window.navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) }, '*'); } catch (er) { } return; }
     if (e.data.sasandoSimpanTok) { try { localStorage.setItem('sasando_pwa_tok', String(e.data.sasandoSimpanTok || '')); } catch (er) { } return; }
     if (e.data.sasandoLapTok) { var lt = String(e.data.sasandoLapTok || '').replace(/[^a-f0-9]/gi, ''); if (lt.length >= 32) { try { localStorage.setItem('lapTok', lt); } catch (er) { }   /* v6.6 B1: token Lapangan akun yang login */
         var am = ''; try { am = sessionStorage.getItem('lapAuto') || ''; sessionStorage.removeItem('lapAuto'); } catch (er) { } if (am) location.href = 'lapangan.html#t=' + lt + (/^(kamera|jelajah)$/.test(am) ? '&m=' + am : ''); } return; }
