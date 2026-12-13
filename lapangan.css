@@ -115,3 +115,19 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 #jelPeta .jHint{position:absolute;right:8px;bottom:26px;z-index:500;background:#fffd;border-radius:6px;padding:3px 7px;font-size:10.5px;color:#334155;max-width:46%}
 #jelPeta .leg{max-width:52%}
 @media (max-height:640px){#jelPanel .sta{font-size:26px}#jelPanel .jI,#jelPanel .blk{font-size:12px}#jelPanel .blk{margin-top:3px}}
+/* v6.18: mode Video */
+#kMode{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));display:flex;gap:4px;background:#000b;border-radius:20px;padding:3px;z-index:4}
+#kMode button{background:none;border:0;color:#fff;padding:5px 16px;border-radius:16px;font-size:13px}
+#kMode button.on{background:#fff;color:#111;font-weight:bold}
+#kam #kamInfo{bottom:calc(146px + env(safe-area-inset-bottom))}
+@media (orientation:landscape) and (max-height:560px){#kMode{left:auto;right:170px;transform:none;bottom:calc(10px + env(safe-area-inset-bottom))}#kam #kamInfo{bottom:calc(56px + env(safe-area-inset-bottom))}}
+#kam.mVideo #jepret{background:#DC2626}
+#kam.rek #jepret{border-radius:12px}
+#kRec{display:none;position:absolute;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top));background:#DC2626;color:#fff;border-radius:14px;padding:4px 12px;font-weight:bold;font-size:14px;z-index:3}
+#kam.rek #kRec{display:block}
+#kam.rek #kMode,#kam.rek #kamAtas button,#kam.rek #kamGal{visibility:hidden}
+#pvv{position:fixed;inset:0;background:#000;z-index:80;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#pvv video{flex:1;min-height:0;width:100%}
+#pvv .pvvKet{color:#fff;text-align:center;font-size:13px;padding:6px}
+#pvv .pvvTbl{display:flex;gap:8px;padding:8px;flex-wrap:wrap}
+#pvv .pvvTbl button{flex:1;min-width:110px}

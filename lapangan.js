@@ -301,9 +301,9 @@ function lKamera() {
   d.innerHTML = '<video id="kv" playsinline muted autoplay></video><canvas id="kOv"></canvas>' +
     '<div id="kamAtas"><button id="kX"><span class="rl">‹<span class="pj"> Menu</span></span></button><span style="flex:1"><span id="kGps">GPS…</span><br><small id="kRotB">▯ foto tegak</small></span><button id="kRot" title="Orientasi foto"><span class="rl">⟳<span class="pj" id="kRotT"> otomatis</span></span></button><button id="kO"><span class="rl">⚙<span class="pj"> Cap & logo</span></span></button></div>' +
     '<div id="kamInfo"><div class="sta" id="kS">STA –</div><div class="ru" id="kR">Menunggu GPS…</div><div id="kD" class="ket2"></div><div class="jb" id="kJ"></div></div>' +
-    '<div id="kamBawah"><div id="kamGal" class="rl" title="Antrean & galeri"></div><input id="kKet" placeholder="Keterangan (opsional): lubang, longsor…" maxlength="120"><button id="jepret" aria-label="Ambil foto"></button></div><input type="file" id="kF" accept="image/*" capture="environment" class="hide">';
+    '<div id="kamBawah"><div id="kamGal" class="rl" title="Antrean & galeri"></div><input id="kKet" placeholder="Keterangan (opsional): lubang, longsor…" maxlength="120"><button id="jepret" aria-label="Ambil foto"></button></div><div id="kMode"><button data-m="foto" class="on">Foto</button><button data-m="video">Video</button></div><div id="kRec"></div><input type="file" id="kF" accept="image/*" capture="environment" class="hide">';
   document.body.appendChild(d);
-  $('kX').onclick = function () { var j = JL.dariJel; JL.dariJel = 0; layar(j ? 'jelajah' : 'menu'); }; $('kX').querySelector('.pj').textContent = JL.dariJel ? ' Jelajah' : ' Menu'; $('kO').onclick = function () { layar('cap'); }; $('jepret').onclick = jepret; $('kamGal').onclick = function () { layar('antre'); };
+  $('kX').onclick = function () { var j = JL.dariJel; JL.dariJel = 0; layar(j ? 'jelajah' : 'menu'); }; $('kX').querySelector('.pj').textContent = JL.dariJel ? ' Jelajah' : ' Menu'; $('kO').onclick = function () { layar('cap'); }; $('jepret').onclick = function () { if (S.kamMode === 'video') videoTombol(); else jepret(); }; S.kamMode = 'foto'; [].slice.call(d.querySelectorAll('#kMode button')).forEach(function (b) { b.onclick = function () { modeKamera(b.getAttribute('data-m')); }; }); $('kamGal').onclick = function () { layar('antre'); };
   var rl = { auto: ' otomatis', '0': ' tegak', datar: ' mendatar', '90': ' mendatar', '270': ' mendatar' }, ur = ['auto', '0', 'datar'];
   $('kRotT').textContent = rl[S.opsi.rotMan] || rl.auto; $('kRot').onclick = function () { S.opsi.rotMan = ur[(ur.indexOf(S.opsi.rotMan) + 1) % 3]; $('kRotT').textContent = rl[S.opsi.rotMan]; simpanOpsi(); putarInfo(); toast('Orientasi foto:' + rl[S.opsi.rotMan], 1800); };
   $('kKet').oninput = lapisan; $('kv').addEventListener('loadedmetadata', lapisan); $('kv').addEventListener('resize', lapisan);
@@ -316,7 +316,7 @@ function lKamera() {
   idb('antre', 'readonly', function (s) { return s.getAll(); }).then(function (L) { var x = (L || []).pop(); if (x && $('kamGal')) $('kamGal').style.backgroundImage = 'url(' + (x.thumb || x.data) + ')'; });
   perbarui();
 }
-function tutupKamera() { var k = $('kam'), v = $('kv');
+function tutupKamera() { if (S.rec) videoStop(); var k = $('kam'), v = $('kv');
   try { if (v && v.videoWidth) { var c = document.createElement('canvas'), q = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)); c.width = Math.round(v.videoWidth * q); c.height = Math.round(v.videoHeight * q); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); S.bingkai = c; } } catch (e) { }   /* latar pratinjau Cap & logo */
   if (k) k.remove(); var p = $('pv'); if (p) p.remove(); if (S.stream) { var st = S.stream; clearTimeout(S.streamT); S.streamT = setTimeout(function () { if (S.mode !== 'kamera' && S.stream === st) { st.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; } }, 90000); } }   /* v4.75 K22: kamera dibiarkan 90 dtk → kembali ke Kamera tanpa izin ulang */
 window.addEventListener('resize', function () { lapisan(); });
@@ -792,6 +792,59 @@ function ijdTulis(o) { var e = $('jIjd'); if (!e) return; var x = o && o.ijd; if
   var paket = (S.data.paket || []).filter(function (k) { return x.pk.indexOf(k.k) >= 0; });
   e.innerHTML = blok('Jalan daerah (IJD)', '<div><b>' + esc(x.sub) + '</b> · STA ' + fmtSta(x.sta) + (x.perk ? ' <span class="mu">(perkiraan dari garis KMZ)</span>' : '') + '</div><div>' + (x.kab ? esc(x.kab) + ' · ' : '') + Math.round(x.d) + ' m dari as · panjang ' + jarakTeks(x.len) + '</div>' + (paket.length ? paket.map(function (k) { return '<div>▦ <b>' + esc(k.k) + '</b> ' + esc(pendek(k.n, 40)) + (k.fis != null ? ' · fisik ' + (+k.fis).toFixed(1) + '%' : '') + '</div>'; }).join('') : x.pk.length ? '<div>Paket ' + esc(x.pk.join(', ')) + '</div>' : ''));
   if (!o.dekat || x.d + 5 < (o.d == null ? 1e9 : o.d)) { $('jS').textContent = 'STA ' + fmtSta(x.sta) + (x.perk ? ' (perk.)' : ''); $('jR').innerHTML = '<span style="color:#C4B5FD">IJD ' + esc(x.sub) + '</span>'; } }
+/* ---------- v6.18: mode Video – rekaman berstempel (maks. 60 dtk; unggah ke SASANDO hanya ≤ 30 dtk) */
+var VID_MAKS = 60, VID_UNGGAH = 30;
+function videoBisa() { return !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream); }
+function videoJenis() { var L = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm']; for (var i = 0; i < L.length; i++) if (MediaRecorder.isTypeSupported(L[i])) return L[i]; return ''; }
+function modeKamera(m) { if (S.rec) return toast('Hentikan rekaman dulu.', 2000); if (m === 'video' && !videoBisa()) return toast('HP/browser ini belum mendukung rekam video berstempel. Perbarui Chrome atau iOS.', 5000);
+  S.kamMode = m; var k = $('kam'); if (!k) return; k.classList.toggle('mVideo', m === 'video');
+  [].slice.call(document.querySelectorAll('#kMode button')).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); });
+  $('jepret').setAttribute('aria-label', m === 'video' ? 'Mulai rekam video' : 'Ambil foto'); }
+function videoTombol() { if (S.rec) videoStop(); else videoMulai(); }
+function videoMulai() { var v = $('kv'); if (S._siapRec) return; if (!S.stream || !v || !v.videoWidth) return toast('Kamera belum siap.', 2500);
+  S._siapRec = 1;
+  navigator.mediaDevices.getUserMedia({ audio: true }).catch(function () { toast('Mikrofon tidak diizinkan – video direkam tanpa suara.', 3500); return null; }).then(function (mik) {
+    S._siapRec = 0;
+    var matikanMik = function () { if (mik) mik.getTracks().forEach(function (t) { t.stop(); }); };
+    if (S.mode !== 'kamera' || !$('kv')) return matikanMik();
+    try {
+      var rot = rotFoto(), samping = rot === 90 || rot === 270, sk = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight)), w0 = Math.round(v.videoWidth * sk / 2) * 2, h0 = Math.round(v.videoHeight * sk / 2) * 2;
+      var W = samping ? h0 : w0, H = samping ? w0 : h0, cv = document.createElement('canvas'), ov = document.createElement('canvas'); cv.width = ov.width = W; cv.height = ov.height = H;
+      cv.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none'; document.body.appendChild(cv);
+      var c = cv.getContext('2d'), oc = ov.getContext('2d'), ket = ($('kKet') && $('kKet').value || '').trim(), o0 = S.kini || hitung() || {};
+      var R = { t0: Date.now(), potong: [], cv: cv, o: o0, ket: ket, tCap: 0 };
+      var gambar = function () { if (S.rec !== R) return; var now = Date.now();
+        if (now - R.tCap > 500) { R.tCap = now; oc.clearRect(0, 0, W, H); try { gambarCap(oc, W, H, S.kini || R.o, R.ket, hariWita(new Date())); } catch (e) { } }
+        c.save(); c.translate(W / 2, H / 2); c.rotate((rot === 90 ? -90 : rot === 270 ? 90 : rot === 180 ? 180 : 0) * Math.PI / 180); c.drawImage(v, -w0 / 2, -h0 / 2, w0, h0); c.restore(); c.drawImage(ov, 0, 0);
+        var d = Math.floor((now - R.t0) / 1000), e = $('kRec'); if (e) e.textContent = '● ' + pad(Math.floor(d / 60), 2) + ':' + pad(d % 60, 2) + ' / 01:00';
+        if (now - R.t0 >= VID_MAKS * 1000) return videoStop();
+        R.raf = requestAnimationFrame(gambar); };
+      var st = cv.captureStream(30); if (mik) mik.getAudioTracks().forEach(function (t) { st.addTrack(t); });
+      var jenis = videoJenis(), mr = new MediaRecorder(st, jenis ? { mimeType: jenis, videoBitsPerSecond: 2000000 } : { videoBitsPerSecond: 2000000 }); R.mr = mr;
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) R.potong.push(e.data); };
+      mr.onstop = function () { matikanMik(); cv.remove(); videoSelesai(R, mr.mimeType || jenis || 'video/webm'); };
+      S.rec = R; gambar(); mr.start(1000); wake(true); $('kam').classList.add('rek'); $('jepret').setAttribute('aria-label', 'Hentikan rekaman');
+    } catch (e) { S.rec = null; matikanMik(); toast('Rekam video gagal: ' + esc(e.message || e), 5000); }
+  }); }
+function videoStop() { var R = S.rec; if (!R) return; S.rec = null; R.dtk = Math.round((Date.now() - R.t0) / 100) / 10; cancelAnimationFrame(R.raf); var k = $('kam'); if (k) k.classList.remove('rek'); try { R.mr.stop(); } catch (e) { } }
+document.addEventListener('visibilitychange', function () { if (document.hidden && S.rec) videoStop(); });
+function videoSelesai(R, mime) { var tipe = /mp4/.test(mime) ? 'video/mp4' : 'video/webm', blob = new Blob(R.potong, { type: tipe }); if (!blob.size) return toast('Rekaman kosong – coba lagi.', 4000);
+  var o = R.o, wt = hariWita(new Date(R.t0)), sta = o.dekat && o.staAda ? fmtSta(o.sta, S.opsi.sta) : '', url = URL.createObjectURL(blob);
+  var nama = wt.file + '_STA-' + (sta ? sta.replace('+', '') : 'luar') + (tipe === 'video/mp4' ? '.mp4' : '.webm');
+  var meta = { lat: o.lat, lon: o.lon, acc: o.acc, rid: o.rid || '', ruas: o.ruas || '', sta: sta, ket: R.ket, dtk: R.dtk, ppk: o.w2 ? o.ppk || '' : '' };
+  if (S.opsi.simpanOto) unduh(url, nama);
+  var x = $('pvv'); if (x) x.remove(); x = document.createElement('div'); x.id = 'pvv';
+  var bolehUnggah = R.dtk <= VID_UNGGAH && !!S.t;
+  x.innerHTML = '<video controls playsinline src="' + url + '"></video><div class="pvvKet">' + Math.round(R.dtk) + ' detik · ' + (blob.size / 1048576).toFixed(1).replace('.', ',') + ' MB' + (bolehUnggah ? '' : R.dtk > VID_UNGGAH ? ' · lebih dari ' + VID_UNGGAH + ' detik: hanya disimpan di HP' : '') + '</div>' +
+    '<div class="pvvTbl"><button class="btn" id="vSimpan">⬇ Simpan / Bagikan</button>' + (bolehUnggah ? '<button class="btn" id="vUnggah">⬆ Unggah ke SASANDO</button>' : '') + '<button class="btn k" id="vTutup">Tutup</button></div>';
+  document.body.appendChild(x);
+  var aman = false;
+  $('vSimpan').onclick = function () { aman = true; var f = new File([blob], nama, { type: tipe }); if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: nama }).catch(function () { }); unduh(url, nama); };
+  $('vTutup').onclick = function () { if (!aman && !S.opsi.simpanOto && !confirm('Video belum disimpan atau diunggah. Tutup dan buang?')) return; x.remove(); URL.revokeObjectURL(url); };
+  if (bolehUnggah) $('vUnggah').onclick = function () { var b = this; if (!navigator.onLine) return toast('Belum ada sinyal. Simpan dulu di HP, atau unggah saat ada sinyal.', 4000); b.disabled = true; b.textContent = '⟳ Mengunggah…';
+    var r = new FileReader(); r.onload = function () { apiPost({ api: 'video', t: S.t, uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), data: r.result, nama: nama, meta: meta }).then(function (res) { if (res && res.err) throw new Error(res.err); aman = true; b.textContent = '✓ Terunggah'; }).catch(function (e) { b.disabled = false; b.textContent = '⬆ Coba unggah lagi'; toast('Unggah gagal: ' + esc(e.message || e), 5000); }); }; r.readAsDataURL(blob); };
+}
+
 /* ---------- mulai */
 window.LP = { layar: layar, tujuan: function (j, id) { cariTujuan(j, id); } };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
