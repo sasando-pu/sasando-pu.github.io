@@ -127,10 +127,42 @@ function infoSta() { alert('Cara SASANDO menentukan STA\n\n1. Posisi GPS HP dipr
 /* v4.75 K22: izin cukup sekali – periksa dulu, minta semuanya dalam satu ketukan */
 function izinStatus() { var q = function (n) { try { return navigator.permissions && navigator.permissions.query ? navigator.permissions.query({ name: n }).then(function (r) { return r.state; }, function () { return '?'; }) : Promise.resolve('?'); } catch (e) { return Promise.resolve('?'); } };
   return Promise.all([q('camera'), q('geolocation')]).then(function (r) { return { kam: r[0], gps: r[1], sensor: !(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') || (S.izinKompas && S.izinGerak) ? 'granted' : 'prompt' }; }); }
-function izinTampil() { izinStatus().then(function (z) { var d = $('mIzin'); if (!d) return; var perlu = ['kam', 'gps', 'sensor'].filter(function (k) { return z[k] !== 'granted'; });
-  d.innerHTML = perlu.length ? '<button class="btn o lebar" id="mIz" style="margin-top:8px">✓ Izinkan kamera, lokasi & sensor sekali</button><div class="note">' + (IOS ? 'iPhone meminta ulang izin sensor/kompas setiap aplikasi dibuka – aturan Apple.' : 'Di Android izin tersimpan; tidak diminta lagi.') + '</div>' : '<div class="note">✓ Izin kamera, lokasi & sensor sudah diberikan.</div>';
-  if ($('mIz')) $('mIz').onclick = function () { izinSensor(); var a = navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (st) { st.getTracks().forEach(function (t) { t.stop(); }); }).catch(function () { }) : Promise.resolve();
-    a.then(function () { return new Promise(function (ok) { navigator.geolocation ? navigator.geolocation.getCurrentPosition(function () { ok(); }, function () { ok(); }, { timeout: 15000 }) : ok(); }); }).then(izinTampil); }; }); }
+function izinTampil() { var d = $('mIzin'); if (!d) return;
+  d.innerHTML = '<button class="btn o lebar" id="mIz" style="margin-top:8px">✓ Periksa izin & sensor</button><button class="btn o lebar" id="mDg" style="margin-top:6px">🩺 Diagnosis sensor</button>';
+  $('mIz').onclick = function () { periksaIzin(true); }; $('mDg').onclick = diagSensor;
+  if (!S._periksaBuka) { S._periksaBuka = 1; periksaIzin(); } }
+/* v6.21: periksa satu per satu – kompas & gerak dinilai dari DATA yang benar-benar masuk, bukan status izin */
+var HP = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function cekSensor(ms) { return new Promise(function (ok) { var r = { o: 0, oa: 0, m: 0, h: null, abs: null, a: null, b: null, g: null, gen: 'tidak tersedia' }, gs = null;
+  var on = function (e) { if (e.type === 'deviceorientationabsolute') r.oa++; else r.o++; if (e.alpha != null) { r.abs = !!(e.absolute || e.type === 'deviceorientationabsolute'); r.a = Math.round(e.alpha); r.b = Math.round(e.beta); r.g = Math.round(e.gamma); } var h = arahSensor(e, 0); if (h != null) r.h = Math.round(h); };
+  var gr = function (e) { var g = e.accelerationIncludingGravity; if (g && g.x != null) r.m++; };
+  window.addEventListener('deviceorientationabsolute', on); window.addEventListener('deviceorientation', on); window.addEventListener('devicemotion', gr);
+  try { if (window.AbsoluteOrientationSensor) { r.gen = 'menunggu'; gs = new AbsoluteOrientationSensor({ frequency: 10 }); gs.onreading = function () { r.gen = 'ada data'; }; gs.onerror = function (e) { r.gen = 'gagal: ' + e.error.name; }; gs.start(); } } catch (e) { r.gen = 'gagal: ' + e.name; }
+  setTimeout(function () { window.removeEventListener('deviceorientationabsolute', on); window.removeEventListener('deviceorientation', on); window.removeEventListener('devicemotion', gr); try { if (gs) gs.stop(); } catch (e) { } ok(r); }, ms || 2500); }); }
+function periksaIzin(tampilkanSelalu) { if (!HP && !tampilkanSelalu) return;
+  Promise.all([izinStatus(), cekSensor()]).then(function (x) { var z = x[0], s = x[1], bl = function (v) { return v === 'granted' || (v === '?') || false; };
+    var L = [['kam', 'Kamera', bl(z.kam) || !!S.okKam, z.kam], ['gps', 'Lokasi (GPS)', bl(z.gps) || !!S.pos, z.gps], ['gerak', 'Sensor gerak', s.m > 0, ''], ['kompas', 'Kompas (arah)', s.h != null || (S.kompas != null && Date.now() - S.kompasT < 4000), '']];
+    var kurang = L.filter(function (k) { return !k[2]; }); var lama = $('izinM'); if (lama) lama.remove();
+    if (!kurang.length) { if (tampilkanSelalu) toast('✓ Kamera, lokasi, sensor gerak & kompas berjalan.', 3000); return; }
+    var sensorKurang = kurang.some(function (k) { return k[0] === 'gerak' || k[0] === 'kompas'; }), adaReq = window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function';
+    var d = document.createElement('div'); d.id = 'izinM';
+    d.innerHTML = '<div class="kartu"><h2>SASANDO perlu izin / sensor</h2>' + L.map(function (k) { return '<div class="izB">' + (k[2] ? '✅ ' : '❌ ') + k[1] + (k[3] === 'denied' ? ' – <b>diblokir</b>' : k[2] ? '' : ' – belum') + '</div>'; }).join('') +
+      (sensorKurang && !adaReq ? '<div class="note">Chrome di HP ini tidak menyediakan jendela izin sensor. Buka Chrome › Setelan › Setelan situs › Sensor gerak, pilih <b>Sites can use motion sensors</b>, lalu ketuk Coba lagi. Bila tetap gagal, ketuk Diagnosis dan kirim hasilnya ke admin.</div>' : '') +
+      (kurang.some(function (k) { return k[3] === 'denied'; }) ? '<div class="note">Yang diblokir dibuka lewat ikon 🔒 di bilah alamat atau Setelan situs.</div>' : '') +
+      '<button class="btn lebar" id="izOk">Izinkan</button><button class="btn o lebar" id="izUl">Coba lagi</button><button class="btn o lebar" id="izDg">🩺 Diagnosis sensor</button><button class="btn o lebar" id="izX">Nanti</button></div>';
+    document.body.appendChild(d);
+    var ada = function (n) { return kurang.some(function (k) { return k[0] === n; }); };
+    $('izOk').onclick = function () { var p = [];
+      if (sensorKurang) { S.izinKompas = null; S.izinGerak = null; izinSensor(); }   /* harus pertama: wajib di dalam ketukan */
+      if (ada('kam') && navigator.mediaDevices) p.push(navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (st) { S.okKam = 1; st.getTracks().forEach(function (t) { t.stop(); }); }).catch(function () { }));
+      if (ada('gps') && navigator.geolocation) p.push(new Promise(function (ok) { navigator.geolocation.getCurrentPosition(function () { ok(); }, function () { ok(); }, { timeout: 15000 }); }));
+      Promise.all(p).then(function () { d.remove(); setTimeout(function () { if (S.mode === 'kamera') kompasMulai(); periksaIzin(true); }, 600); }); };
+    $('izUl').onclick = function () { d.remove(); if (S.mode === 'kamera') kompasMulai(); periksaIzin(true); };
+    $('izDg').onclick = function () { d.remove(); diagSensor(); }; $('izX').onclick = function () { d.remove(); }; }); }
+function diagSensor() { var lama = $('izinM'); if (lama) lama.remove(); izinSensor(); toast('Memeriksa sensor 4 detik – putar HP pelan-pelan…', 4000);
+  setTimeout(function () { Promise.all([izinStatus(), cekSensor(4000)]).then(function (x) { var z = x[0], s = x[1], m = navigator.userAgent.match(/(Chrome|CriOS|Version)\/([\d.]+)/);
+    var t = ['Diagnosis sensor SASANDO', 'Browser: ' + (m ? m[1] + ' ' + m[2] : '?'), 'Kamera: ' + z.kam + ' · Lokasi: ' + z.gps, 'requestPermission: ' + (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission ? 'ada (' + (S.izinKompas == null ? 'belum dijawab' : S.izinKompas ? 'granted' : 'denied') + ')' : 'tidak ada'), 'event orientation: ' + s.o + ' · absolute: ' + s.oa + ' · motion: ' + s.m, 'absolute=' + s.abs + ' alpha=' + s.a + ' beta=' + s.b + ' gamma=' + s.g, 'AbsoluteOrientationSensor: ' + s.gen, 'Arah terbaca: ' + (s.h == null ? 'TIDAK' : s.h + '°'), navigator.userAgent];
+    var d = document.createElement('div'); d.id = 'izinM'; d.innerHTML = '<div class="kartu"><h2>🩺 Diagnosis sensor</h2><pre>' + esc(t.join('\n')) + '</pre><button class="btn o lebar" id="dgX">Tutup</button></div>'; document.body.appendChild(d); $('dgX').onclick = function () { d.remove(); }; }); }, 300); }
 function izinSensor() { S.izinSensor = S.izinSensor || []; if (S.izinKompas === true && S.izinGerak === true) return;   /* v4.75 K22: sudah diizinkan di sesi ini */
   try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().then(function (r) { S.izinKompas = r === 'granted'; if (S.mode === 'kamera' || S.mode === 'jelajah') kompasMulai(); }).catch(function () { S.izinKompas = false; }); } catch (e) { }
   try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().then(function (r) { S.izinGerak = r === 'granted'; if (S.mode === 'kamera') kompasMulai(); }).catch(function () { }); } catch (e) { } }
@@ -153,8 +185,11 @@ function kompasMulai() { kompasHenti();
     var r = ay > ax + 2.5 ? (g.y >= 0 ? 0 : 180) : ax > ay + 2.5 ? (g.x > 0 ? 90 : 270) : null;   /* 0 tegak, 90 miring ke kiri (atas HP di kiri), 270 miring ke kanan; v4.74 K4: zona ragu diabaikan */
     if (r == null) return; if (r !== S.rotCalon) { S.rotCalon = r; S.rotCalonT = Date.now(); }
     if (r !== S.rot && Date.now() - S.rotCalonT > 300) { S.rot = r; putarInfo(); } };
+  setTimeout(function () { if (S._kompas !== on || (S.kompas != null && Date.now() - S.kompasT < 2000) || !window.AbsoluteOrientationSensor) return;   /* v6.21: cadangan bila event orientasi tidak memberi arah */
+    try { var q = new AbsoluteOrientationSensor({ frequency: 10 }); q.onreading = function () { var v = q.quaternion, x = v[0], y = v[1], z = v[2], w = v[3], vx = -2 * (x * z + w * y), vy = -2 * (y * z - w * x);
+        if (Math.hypot(vx, vy) <= 0.5) { vx = 2 * (x * y - w * z); vy = 1 - 2 * (x * x + z * z); } on({ webkitCompassHeading: (Math.atan2(vx, vy) * 180 / Math.PI + 360 - (screen.orientation ? screen.orientation.angle : 0)) % 360 }); }; q.onerror = function () { }; q.start(); S._kompasQ = q; } catch (e) { } }, 2000);
   S._kompas = on; S._grav = gr; window.addEventListener('deviceorientationabsolute', on); window.addEventListener('deviceorientation', on); window.addEventListener('devicemotion', gr); }
-function kompasHenti() { if (S._kompas) { window.removeEventListener('deviceorientationabsolute', S._kompas); window.removeEventListener('deviceorientation', S._kompas); } if (S._grav) window.removeEventListener('devicemotion', S._grav); }
+function kompasHenti() { try { if (S._kompasQ) S._kompasQ.stop(); } catch (e) { } S._kompasQ = null; if (S._kompas) { window.removeEventListener('deviceorientationabsolute', S._kompas); window.removeEventListener('deviceorientation', S._kompas); } if (S._grav) window.removeEventListener('devicemotion', S._grav); }
 function sudutLayar() { var a = screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : (window.orientation || 0); return ((+a || 0) % 360 + 360) % 360; }
 function putarInfo() { var k = $('kam'); if (k) { var r = rotFoto(), ui = ((S.rot || 0) - sudutLayar() + 360) % 360; if (S.opsi.rotMan === '0') ui = 0; else if (S.opsi.rotMan === 'datar') ui = r;
     k.classList.toggle('mendatar', r === 90 || r === 270); k.classList.toggle('r90', ui === 90); k.classList.toggle('r270', ui === 270);   /* v4.74 K3: ikon & tulisan ikut berputar */
@@ -256,7 +291,8 @@ function simpanTok(t) { S.t = t; LS.setItem('lapTok', t); }
 var BATAS_EMAIL = new Date('2027-01-01T00:00:00+08:00'), BATAS_EMAIL_TEKS = '31 Desember 2026';   /* v6.17 D */
 function lewatBatas() { return Date.now() >= BATAS_EMAIL.getTime(); }
 function tandaiModeLap(o) { if (o && (o.tingkat === 'lapangan' || o.tingkat === 'langsung')) LS.setItem('lapMode', '1'); else if (o && o.tingkat === 'penuh') LS.removeItem('lapMode'); }   /* v6.17 A: peluncur langsung ke Lapangan */
-function muatProfil() { app.innerHTML = '<div class="muat">Memeriksa akun…</div>';
+function layarMuat(t) { return '<div class="muatP"><img src="icon-192-v3.png" alt=""><b>SASANDO</b><span>Sistem Analisis &amp; Sandingan Data Operasional</span><span>Satker Pelaksanaan Jalan Nasional</span><span>Wilayah II Provinsi NTT</span><i></i><small>' + t + '</small></div>'; }   /* v6.21: layar muat seperti SASANDO utama */
+function muatProfil() { app.innerHTML = layarMuat('Memeriksa akun…');
   api({ api: 'cek', t: S.t, ua: navigator.userAgent.slice(0, 60) }).then(function (o) { if (o.wajib) { S.prof = o; app.innerHTML = '<div class="kartu"><h2>Wajib email</h2><div class="note">Masuk tanpa email dihentikan sejak ' + BATAS_EMAIL_TEKS + '. Kaitkan akun ini ke email Anda untuk melanjutkan – foto lama tetap ikut.</div><button class="btn lebar" id="wKait">✉ Kaitkan ke email & PIN</button></div>'; $('wKait').onclick = kaitkanEmail; return; } S.prof = o; LS.setItem('lapProf', JSON.stringify(o)); tandaiModeLap(o); if (o.tingkat === 'lapangan' && o.email) simpanAkun(o); $('hdrU').textContent = o.nama + (o.tingkat === 'penuh' ? ' · akun SASANDO' : o.instansi ? ' · ' + o.instansi : ''); muatSetel(); lanjutAwal(); })
     .catch(function (e) { if (/LOGIN/.test(e.message)) { LS.removeItem('lapTok'); S.t = ''; return lMasuk({ t: 'Sesi lapangan berakhir. Bila Anda sudah login di SASANDO, ketuk “Sambungkan akun SASANDO”.', sambung: 1 }); }
       var p = null; try { p = JSON.parse(LS.getItem('lapProf') || 'null'); } catch (er) { } if (p) { S.prof = p; $('hdrU').textContent = p.nama + ' · offline'; lanjutAwal(); } else lMasuk({ t: 'Tidak bisa menghubungi SASANDO: ' + esc(e.message) }); }); }
@@ -307,7 +343,7 @@ function pasangLogo(d) { if (!d) { S.logo = null; return; } var im = new Image()
 kvGet('logo').then(function (d) { if (d) pasangLogo(d); }).catch(function () { });
 function lKamera() {
   app.innerHTML = '';
-  var d = document.createElement('div'); d.id = 'kam';
+  var d = document.createElement('div'); d.id = 'kam'; if (/Android/i.test(navigator.userAgent)) d.className = 'and';
   d.innerHTML = '<video id="kv" playsinline muted autoplay></video><canvas id="kOv"></canvas>' +
     '<div id="kamAtas"><button id="kX"><span class="rl">‹<span class="pj"> Menu</span></span></button><span style="flex:1"><span id="kGps">GPS…</span><br><small id="kRotB">▯ foto tegak</small></span><button id="kArah"><span class="rl" id="kArahT"></span></button><button id="kRot" title="Orientasi foto"><span class="rl">⟳<span class="pj" id="kRotT"> otomatis</span></span></button><button id="kO"><span class="rl">⚙<span class="pj"> Cap & logo</span></span></button></div>' +
     '<div id="kamInfo"><div class="sta" id="kS">STA –</div><div class="ru" id="kR">Menunggu GPS…</div><div id="kD" class="ket2"></div><div class="jb" id="kJ"></div></div>' +
@@ -320,7 +356,7 @@ function lKamera() {
   arahTulis(); d.addEventListener('click', izinSensor, { once: true }); $('kArah').onclick = function () { izinSensor(); S.opsi.petaArah = S.opsi.petaArah === 'hadap' ? 'utara' : 'hadap'; arahTulis(); simpanOpsi(true); lapisan();
     toast(S.kompas == null ? 'Kompas HP belum terbaca – peta tetap utara di atas.' : S.opsi.petaArah === 'hadap' ? 'Arah hadap dikunci: peta yang berputar.' : 'Utara dikunci: penunjuk arah yang berputar.', 3000); };
   $('kKet').oninput = lapisan; $('kv').addEventListener('loadedmetadata', lapisan); $('kv').addEventListener('resize', lapisan);
-  mulaiGps(); kompasMulai(); wake(true); S.rot = 0; putarInfo();
+  mulaiGps(); kompasMulai(); wake(true); S.rot = 0; putarInfo(); if (!S._periksaKam) { S._periksaKam = 1; setTimeout(function () { if (S.mode === 'kamera') periksaIzin(); }, 1500); }
   if (S.stream && S.stream.getTracks().some(function (t) { return t.readyState === 'live'; })) { clearTimeout(S.streamT); $('kv').srcObject = S.stream; }
   else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false })
     .then(function (st) { S.stream = st; $('kv').srcObject = st; }).catch(function (e) { toast(e.name === 'NotAllowedError' ? 'Izin kamera ditolak. Di Android/Chrome: ketuk ikon gembok di sebelah URL → Izin → Kamera (bukan di Pengaturan Aplikasi SASANDO).' : 'Kamera tidak tersedia – memakai kamera bawaan HP.', 6500); S.stream = null; $('kv').classList.add('hide'); lapisan(); });
@@ -432,6 +468,15 @@ function petaDasar(c, x, y, s, lat, lon, R) {
   if (ada) { c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(x, y, s, s); }
   return ada;
 }
+/* v6.21: panah tipis TEGAK LURUS ke jalan nasional terdekat (dari GPS, tidak bergantung kompas) */
+function titikJalan(o) { var P = xy(o.lat, o.lon), C = S._tj; if (C && C.idx === S.idx && Math.hypot(P[0] - C.p[0], P[1] - C.p[1]) < 2) return C;
+  var best = 9e18, q = null; S.idx.seg.forEach(function (g) { var ax = g.a[0], ay = g.a[1], dx = g.b[0] - ax, dy = g.b[1] - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((P[0] - ax) * dx + (P[1] - ay) * dy) / L)) : 0, ex = ax + t * dx - P[0], ey = ay + t * dy - P[1], d = ex * ex + ey * ey; if (d < best) { best = d; q = [ex, ey]; } });
+  return S._tj = { idx: S.idx, p: P, v: q }; }
+function panahJalan(c, cx, cy, s, rt, o, putar) { if (!S.idx) return; var v = titikJalan(o).v; if (!v) return; var d = Math.hypot(v[0], v[1]); if (d < 3) return;
+  var p = Math.min(s * 0.42, Math.max(s * 0.24, d * s / 600)), h = Math.max(5, s / 18);
+  c.save(); c.translate(cx, cy); c.rotate(Math.atan2(v[0], v[1]) + putar); c.lineCap = 'round'; c.lineJoin = 'round';
+  [['#fff', Math.max(3, s / 55)], ['#EA580C', Math.max(1.5, s / 110)]].forEach(function (w) { c.strokeStyle = w[0]; c.lineWidth = w[1]; c.beginPath(); c.moveTo(0, -rt); c.lineTo(0, -p); c.moveTo(-h * 0.5, -p + h * 0.8); c.lineTo(0, -p); c.lineTo(h * 0.5, -p + h * 0.8); c.stroke(); });
+  c.restore(); }
 function petaMini(c, x, y, s, o) { c.save(); c.fillStyle = '#F3F4F6'; kotak(c, x, y, s, s, 8); c.fill(); c.clip(); var ada = false, dasar = 0;
   var hd = S.kompas != null ? S.kompas : o.head, ikutHP = S.opsi.petaArah === 'hadap' && hd != null, putar = ikutHP ? -hd * Math.PI / 180 : 0, cx = x + s / 2, cy = y + s / 2;   /* v6.19: kunci utara / kunci arah hadap */
   c.save(); if (putar) { c.translate(cx, cy); c.rotate(putar); c.translate(-cx, -cy); }
@@ -443,6 +488,7 @@ function petaMini(c, x, y, s, o) { c.save(); c.fillStyle = '#F3F4F6'; kotak(c, x
     if (o.diAtas) { var j = f(xy(o.diAtas.lat, o.diAtas.lon)); c.fillStyle = '#2563EB'; c.beginPath(); c.arc(j[0], j[1], 5, 0, 7); c.fill(); } }
   c.restore();
   if (o.lat) { var rt = Math.max(5, s / 20);
+    panahJalan(c, cx, cy, s, rt, o, putar);
     if (hd != null) { c.save(); c.translate(cx, cy); c.rotate(ikutHP ? 0 : hd * Math.PI / 180);   /* kerucut & panah arah hadap menempel di titik posisi */
       c.fillStyle = 'rgba(37,99,235,0.28)'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, s * 0.3, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55); c.closePath(); c.fill();
       c.fillStyle = '#1D4ED8'; c.strokeStyle = '#fff'; c.lineWidth = Math.max(1, s / 110); c.beginPath(); c.moveTo(0, -rt - s / 8); c.lineTo(-rt * 0.9, -rt * 0.55); c.lineTo(rt * 0.9, -rt * 0.55); c.closePath(); c.stroke(); c.fill(); c.restore(); }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SASANDO</title>
 <meta name="description" content="SASANDO – Sistem Analisis &amp; Sandingan Data Operasional · Satker Pelaksanaan Jalan Nasional Wilayah II Provinsi NTT">
-<meta name="theme-color" content="#1F3864">
+<meta name="theme-color" content="#14274A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SASANDO">
@@ -27,8 +27,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v3.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v3.png">
 <style>
-  html,body{margin:0;height:100%;background:#1F3864;overflow:hidden}
-  #f{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0;background:#fff;padding-top:env(safe-area-inset-top);box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#14274A;overflow:hidden}
+  #f{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0;background:#14274A;padding-top:env(safe-area-inset-top);box-sizing:border-box}
+  #atas{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#14274A;pointer-events:none;z-index:1}
   #aman{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   #muat{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:15px Arial,sans-serif;text-align:center;gap:14px;z-index:2;background:#1F3864;transition:opacity .4s}
   #muat img{width:96px;height:96px;border-radius:22px}
@@ -41,6 +42,7 @@
 </style>
 </head>
 <body>
+<div id="atas"></div>
 <div id="muat"><img src="icon-192-v3.png" alt=""><b>SASANDO</b><span class="id3"><span>Sistem Analisis &amp; Sandingan Data Operasional</span><span>Satker Pelaksanaan Jalan Nasional</span><span>Wilayah II Provinsi NTT</span></span><small id="st">Memuat…</small><small id="ios" style="display:none;max-width:300px;color:#F2C14E"></small><a id="lgs" href="#" target="_blank" rel="noopener">Buka langsung di browser</a><div id="off" style="display:none;flex-direction:column;gap:8px"><span>📴 Tidak ada sinyal – SASANDO utama perlu internet.<br>Kamera STA &amp; Jelajah tetap bisa dipakai:</span><a class="ob" href="lapangan.html#m=kamera">📷 Kamera STA</a><a class="ob" href="lapangan.html#m=jelajah">🧭 Mode Jelajah</a></div></div>
 <script src="config.js"></script>
 <script>
@@ -62,6 +64,7 @@
   function inset() { var c = getComputedStyle(aman); return { t: parseFloat(c.paddingTop) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0, r: parseFloat(c.paddingRight) || 0 }; }
   function ukur() { var de = document.documentElement.clientHeight || window.innerHeight, vv = window.visualViewport ? Math.round(window.visualViewport.height) : de, sh = (window.screen && Math.max(screen.height, screen.width)) || 9999;
     var h = Math.min(Math.max(de, vv), window.innerHeight || de, sh);   /* v4.75 U2: tinggi tidak boleh melebihi layar (setelah Kamera mendatar tinggi lama sempat terbawa) */
+    if (window.navigator.standalone === true && window.matchMedia('(orientation: portrait)').matches && window.screen) h = Math.max(h, Math.max(screen.width, screen.height));   /* v6.21: iPhone terpasang – bingkai sampai dasar layar */
     f.style.height = h + 'px';
     var x = inset(); SUMBER.forEach(function (w) { try { w.postMessage({ sasandoPong: 1, aman: x, tinggi: h }, '*'); } catch (e) { } }); }
   var ukurLagi = function () { ukur(); setTimeout(ukur, 300); setTimeout(ukur, 900); };

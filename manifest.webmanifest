@@ -7,7 +7,7 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#1F3864",
-  "theme_color": "#1F3864",
+  "theme_color": "#14274A",
   "lang": "id",
   "shortcuts": [
     { "name": "Kamera STA", "short_name": "Kamera STA", "url": "./lapangan.html#m=kamera", "icons": [{ "src": "icon-192-v3.png", "sizes": "192x192" }] },

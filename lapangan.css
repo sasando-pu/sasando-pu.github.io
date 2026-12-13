@@ -136,3 +136,12 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 #kArah{min-width:52px;line-height:1.05;text-align:center}#kArah small{display:block;font-size:9px}
 #kamAtas #kArah{padding:4px 6px}
 #kamAtas #kArah.on{border-color:#60A5FA;background:#1D4ED8cc}
+
+/* v6.21 */
+.muatP{position:fixed;inset:0;z-index:100;background:#14274A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px}
+.muatP img{width:96px;height:96px;border-radius:22px}.muatP b{font-size:22px;letter-spacing:2px}.muatP span{font-size:14px}.muatP small{opacity:.8}
+.muatP i{width:28px;height:28px;margin:10px;border:3px solid #ffffff44;border-top-color:#F2C14E;border-radius:50%;animation:muatPutar .9s linear infinite}@keyframes muatPutar{to{transform:rotate(360deg)}}
+#kam.and #kamAtas .pj,#kam.and #kArah small{display:none}#kam.and #kamAtas button{min-width:40px;min-height:36px;font-size:18px}
+#izinM{position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+#izinM .kartu{width:100%;max-width:420px;max-height:90vh;overflow:auto;margin:0}#izinM .lebar{width:100%;margin-top:8px}.izB{padding:4px 0}#izinM pre{white-space:pre-wrap;word-break:break-all;font-size:11px;user-select:text}
+#hdr{background:#14274A!important;border-bottom:3px solid #F2C14E}
