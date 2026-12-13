@@ -134,9 +134,19 @@ function izinTampil() { izinStatus().then(function (z) { var d = $('mIzin'); if 
 function izinSensor() { S.izinSensor = S.izinSensor || []; if (S.izinKompas === true && S.izinGerak === true) return;   /* v4.75 K22: sudah diizinkan di sesi ini */
   try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().then(function (r) { S.izinKompas = r === 'granted'; if (S.mode === 'kamera' || S.mode === 'jelajah') kompasMulai(); }).catch(function () { S.izinKompas = false; }); } catch (e) { }
   try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().then(function (r) { S.izinGerak = r === 'granted'; if (S.mode === 'kamera') kompasMulai(); }).catch(function () { }); } catch (e) { } }
+/* v6.19: arah hadap. HP ditegakkan (>30°) = arah kamera belakang (dari alpha/beta/gamma); HP mendatar = arah ujung atas HP + putaran layar. iOS memakai webkitCompassHeading. */
+function arahSensor(e, so) {
+  if (e.webkitCompassHeading != null) return (e.webkitCompassHeading + so + 360) % 360;
+  if (!(e.absolute || e.type === 'deviceorientationabsolute') || e.alpha == null) return null;
+  if (e.beta != null && e.gamma != null) { var r = Math.PI / 180, a = e.alpha * r, b = e.beta * r, g = e.gamma * r,
+      vx = -Math.cos(a) * Math.sin(g) - Math.sin(a) * Math.sin(b) * Math.cos(g), vy = -Math.sin(a) * Math.sin(g) + Math.cos(a) * Math.sin(b) * Math.cos(g);
+    if (Math.hypot(vx, vy) > 0.5) return (Math.atan2(vx, vy) / r + 360) % 360; }
+  return (360 - e.alpha + so + 360) % 360; }
 function kompasMulai() { kompasHenti();
-  var on = function (e) { var h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null ? (360 - e.alpha) % 360 : null;
-    if (h != null) { var so = screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : (window.orientation || 0); S.kompas = (h + so + 360) % 360; S.kompasT = Date.now(); if (S.mode === 'jelajah' && (!S.pos || !(S.pos.spd > 2))) jelArahSaja(); } };
+  var on = function (e) { var h = arahSensor(e, screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : (window.orientation || 0));
+    if (h != null) { S.kompas = S.kompas == null ? h : (S.kompas + 0.3 * (((h - S.kompas + 540) % 360) - 180) + 360) % 360; S.kompasT = Date.now();
+      if (S.mode === 'jelajah' && (!S.pos || !(S.pos.spd > 2))) jelArahSaja();
+      if (S.mode === 'kamera' && (S._kompasG == null || selisihSudut(S.kompas, S._kompasG) >= 3) && Date.now() - (S._kompasGT || 0) > 90) { S._kompasG = S.kompas; S._kompasGT = Date.now(); lapisan(); } } };
   var gr = function (e) { var g0 = e.accelerationIncludingGravity; if (!g0 || g0.x == null) return; var kb = (IOS ? -1 : 1) * (S.opsi.balikSensor ? -1 : 1), g = { x: g0.x * kb, y: g0.y * kb }, ax = Math.abs(g.x), ay = Math.abs(g.y);   /* v4.76 K24: tanda gravitasi iOS terbalik dibanding Android; opsi 'Balik arah sensor' */
     if (ax > 2) { var sisi = g.x > 0 ? 90 : 270; if (sisi !== S.rotSisi) { S.rotSisi = sisi; if (S.opsi.rotMan === 'datar') putarInfo(); } }   /* v4.75 K15 */
     if (ax < 3 && ay < 3) return;   /* HP mendatar di meja: orientasi tidak diubah */
@@ -287,7 +297,7 @@ function siapData(cb) { var go = function () { if (!S.idx) S.idx = bangunIdx(S.d
 /* ---------- Kamera STA */
 var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function opsiBawaan() { return { letak: 'kiri', ukuran: 'sedang', sta: 'tepat', peta: true, jbt: true, arah: true, kirim: true, simpanOto: !IOS, capNama: true, capInst: true, capTeks: '',
-  logoPos: 'ki', logoUk: 'sedang', logoAlpha: 0, logoPutih: false, logoAmbang: 235, sasPos: 'ka2', sasUk: 'sedang', sasAlpha: 0, rotMan: 'auto', kotakAlpha: 28, kirimMode: 'tunda', waktu: 'jam' }; }
+  logoPos: 'ki', logoUk: 'sedang', logoAlpha: 0, logoPutih: false, logoAmbang: 235, sasPos: 'ka2', sasUk: 'sedang', sasAlpha: 0, rotMan: 'auto', kotakAlpha: 28, kirimMode: 'tunda', waktu: 'jam', petaArah: 'utara' }; }
 S.opsi = Object.assign(opsiBawaan(), S.opsi);
 if (S.opsi.kirim === false && S.opsi.kirimMode === 'tunda' && !/kirimMode/.test(LS.getItem('lapOpsi') || '')) S.opsi.kirimMode = 'tidak';   /* v4.74: pengaturan lama "tidak dikirim" tetap */
 function simpanOpsi(kirim) { LS.setItem('lapOpsi', JSON.stringify(S.opsi)); if (kirim && S.t && navigator.onLine) api({ api: 'setel', t: S.t, simpan: JSON.stringify(S.opsi) }).catch(function () { }); }
@@ -300,12 +310,15 @@ function lKamera() {
   var d = document.createElement('div'); d.id = 'kam';
   d.innerHTML = '<video id="kv" playsinline muted autoplay></video><canvas id="kOv"></canvas>' +
     '<div id="kamAtas"><button id="kX"><span class="rl">‹<span class="pj"> Menu</span></span></button><span style="flex:1"><span id="kGps">GPS…</span><br><small id="kRotB">▯ foto tegak</small></span><button id="kRot" title="Orientasi foto"><span class="rl">⟳<span class="pj" id="kRotT"> otomatis</span></span></button><button id="kO"><span class="rl">⚙<span class="pj"> Cap & logo</span></span></button></div>' +
-    '<div id="kamInfo"><div class="sta" id="kS">STA –</div><div class="ru" id="kR">Menunggu GPS…</div><div id="kD" class="ket2"></div><div class="jb" id="kJ"></div></div>' +
+    '<button id="kArah"><span class="rl" id="kArahT"></span></button><div id="kamInfo"><div class="sta" id="kS">STA –</div><div class="ru" id="kR">Menunggu GPS…</div><div id="kD" class="ket2"></div><div class="jb" id="kJ"></div></div>' +
     '<div id="kamBawah"><div id="kamGal" class="rl" title="Antrean & galeri"></div><input id="kKet" placeholder="Keterangan (opsional): lubang, longsor…" maxlength="120"><button id="jepret" aria-label="Ambil foto"></button></div><div id="kMode"><button data-m="foto" class="on">Foto</button><button data-m="video">Video</button></div><div id="kRec"></div><input type="file" id="kF" accept="image/*" capture="environment" class="hide">';
   document.body.appendChild(d);
   $('kX').onclick = function () { var j = JL.dariJel; JL.dariJel = 0; layar(j ? 'jelajah' : 'menu'); }; $('kX').querySelector('.pj').textContent = JL.dariJel ? ' Jelajah' : ' Menu'; $('kO').onclick = function () { layar('cap'); }; $('jepret').onclick = function () { if (S.kamMode === 'video') videoTombol(); else jepret(); }; S.kamMode = 'foto'; [].slice.call(d.querySelectorAll('#kMode button')).forEach(function (b) { b.onclick = function () { modeKamera(b.getAttribute('data-m')); }; }); $('kamGal').onclick = function () { layar('antre'); };
   var rl = { auto: ' otomatis', '0': ' tegak', datar: ' mendatar', '90': ' mendatar', '270': ' mendatar' }, ur = ['auto', '0', 'datar'];
   $('kRotT').textContent = rl[S.opsi.rotMan] || rl.auto; $('kRot').onclick = function () { S.opsi.rotMan = ur[(ur.indexOf(S.opsi.rotMan) + 1) % 3]; $('kRotT').textContent = rl[S.opsi.rotMan]; simpanOpsi(); putarInfo(); toast('Orientasi foto:' + rl[S.opsi.rotMan], 1800); };
+  var arahTulis = function () { var h = S.opsi.petaArah === 'hadap'; $('kArahT').innerHTML = h ? '⬆<small>Arah hadap</small>' : '🧭<small>Utara</small>'; $('kArah').setAttribute('aria-label', h ? 'Peta mengikuti arah hadap – ketuk untuk kunci utara' : 'Peta utara di atas – ketuk untuk kunci arah hadap'); $('kArah').classList.toggle('on', h); };
+  arahTulis(); $('kArah').onclick = function () { S.opsi.petaArah = S.opsi.petaArah === 'hadap' ? 'utara' : 'hadap'; arahTulis(); simpanOpsi(true); lapisan();
+    toast(S.kompas == null ? 'Kompas HP belum terbaca – peta tetap utara di atas.' : S.opsi.petaArah === 'hadap' ? 'Arah hadap dikunci: peta yang berputar.' : 'Utara dikunci: penunjuk arah yang berputar.', 3000); };
   $('kKet').oninput = lapisan; $('kv').addEventListener('loadedmetadata', lapisan); $('kv').addEventListener('resize', lapisan);
   mulaiGps(); kompasMulai(); wake(true); S.rot = 0; putarInfo();
   if (S.stream && S.stream.getTracks().some(function (t) { return t.readyState === 'live'; })) { clearTimeout(S.streamT); $('kv').srcObject = S.stream; }
@@ -370,7 +383,7 @@ function stempel(src, W, H, rot) {
 /* v4.74: satu fungsi menggambar cap + logo – dipakai foto, pratinjau kamera dan pratinjau Cap & logo (hasil = yang terlihat) */
 function gambarCap(c, W, H, o, ket, wt) {
   var O = S.opsi, Lk = lokasiTeks(o);
-  var u = Math.min(W, H) / 1000 * ({ kecil: 0.8, sedang: 1, besar: 1.25 }[O.ukuran] || 1), pdg = 14 * u, mini = O.peta ? 150 * u : 0, luar = Lk.warna === 'luar';
+  var u = Math.min(W, H) / 1000 * ({ kecil: 0.8, sedang: 1, besar: 1.25 }[O.ukuran] || 1), pdg = 14 * u, mini = O.peta ? 200 * u : 0, luar = Lk.warna === 'luar';
   var baris = [{ t: Lk.sta, f: 'bold ' + Math.round(44 * u) + 'px Arial', c: '#fff' }, { t: Lk.ruas, f: 'bold ' + Math.round(23 * u) + 'px Arial', c: luar ? '#FB923C' : '#F2C14E', maks: 2 }];
   if (O.jbt && o.diAtas) baris.push({ t: 'Jembatan ' + o.diAtas.n + ' · P ' + (o.diAtas.p || '?') + ' m · L ' + (o.diAtas.lb || '?') + ' m' + (o.diAtas.ba ? ' · ' + o.diAtas.ba : '') + (o.diAtas.th ? ' · ' + o.diAtas.th : '') + ' · STA ' + fmtSta(o.diAtas.sta), f: Math.round(20 * u) + 'px Arial', c: '#7DD3FC', maks: 2 });
   if (o.lat) baris.push({ t: 'Lat ' + o.lat.toFixed(6) + '°  Long ' + o.lon.toFixed(6) + '°  ±' + Math.round(o.acc) + ' m' + (O.arah && o.arah ? ' · Arah ' + o.arah : '') + (o.acc > 20 ? ' · akurasi rendah' : ''), f: Math.round(21 * u) + 'px Arial', c: '#fff' });
@@ -384,6 +397,7 @@ function gambarCap(c, W, H, o, ket, wt) {
     P.forEach(function (t) { B2.push({ t: t, f: b.f, c: b.c }); }); });
   baris = B2;
   var lebarT = 0, tinggiT = 0; baris.forEach(function (b) { c.font = b.f; b.w = c.measureText(b.t).width; b.h = parseInt(b.f.match(/(\d+)px/)[1], 10) * 1.25; lebarT = Math.max(lebarT, b.w); tinggiT += b.h; });
+  if (mini) mini = Math.max(mini, Math.min(tinggiT, W - lebarT - 5 * pdg, 260 * u));   /* v6.19: peta mengisi tinggi kotak */
   var bw = Math.min(W - 2 * pdg, (mini ? mini + pdg : 0) + lebarT + 2 * pdg), bh = Math.max(tinggiT + 2 * pdg, mini + 2 * pdg), m3 = pdg * 1.5;
   var bx = /tengah/.test(O.letak) ? (W - bw) / 2 : /kanan/.test(O.letak) ? W - bw - m3 : m3, by = /atas/.test(O.letak) ? m3 : H - bh - m3;
   c.fillStyle = 'rgba(30,30,30,' + (1 - (O.kotakAlpha == null ? 28 : +O.kotakAlpha) / 100).toFixed(2) + ')'; kotak(c, bx, by, bw, bh, 12 * u); c.fill();
@@ -419,19 +433,26 @@ function petaDasar(c, x, y, s, lat, lon, R) {
   return ada;
 }
 function petaMini(c, x, y, s, o) { c.save(); c.fillStyle = '#F3F4F6'; kotak(c, x, y, s, s, 8); c.fill(); c.clip(); var ada = false, dasar = 0;
-  if (o.lat && S.opsi.petaDasar !== false) try { dasar = petaDasar(c, x, y, s, o.lat, o.lon, 300); } catch (e) { dasar = 0; }
-  if (o.lat && S.idx) { var P = xy(o.lat, o.lon), R = 300, k = s / (2 * R), f = function (q) { return [x + s / 2 + (q[0] - P[0]) * k, y + s / 2 - (q[1] - P[1]) * k]; };
+  var hd = S.kompas != null ? S.kompas : o.head, ikutHP = S.opsi.petaArah === 'hadap' && hd != null, putar = ikutHP ? -hd * Math.PI / 180 : 0, cx = x + s / 2, cy = y + s / 2;   /* v6.19: kunci utara / kunci arah hadap */
+  c.save(); if (putar) { c.translate(cx, cy); c.rotate(putar); c.translate(-cx, -cy); }
+  var L = putar ? s * 1.45 : s, R = 300 * L / s, k = s / 600;   /* saat diputar area digambar lebih luas agar sudut tidak kosong */
+  if (o.lat && S.opsi.petaDasar !== false) try { dasar = petaDasar(c, cx - L / 2, cy - L / 2, L, o.lat, o.lon, R); } catch (e) { dasar = 0; }
+  if (o.lat && S.idx) { var P = xy(o.lat, o.lon), f = function (q) { return [cx + (q[0] - P[0]) * k, cy - (q[1] - P[1]) * k]; };
     S.idx.seg.forEach(function (g) { if (Math.abs(g.a[0] - P[0]) > R * 1.5 || Math.abs(g.a[1] - P[1]) > R * 1.5) return; ada = true; var r = S.idx.ruas[g.id] || {}, a = f(g.a), b = f(g.b);
       c.strokeStyle = g.id === o.rid ? (r.w2 ? '#DC2626' : '#F97316') : r.w2 ? '#6B7280' : '#B8BEC8'; c.lineWidth = g.id === o.rid ? 4 : 3; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); });
-    if (o.diAtas) { var j = f(xy(o.diAtas.lat, o.diAtas.lon)); c.fillStyle = '#2563EB'; c.beginPath(); c.arc(j[0], j[1], 5, 0, 7); c.fill(); }
-    if (!ada && o.titik) {   /* tidak ada ruas di sekitar: panah ke ruas terdekat + jarak */
-      var ang = Math.atan2(o.titik[0] - P[0], o.titik[1] - P[1]); c.save(); c.translate(x + s / 2, y + s / 2); c.rotate(ang); c.fillStyle = '#F97316'; c.beginPath(); c.moveTo(0, -s * 0.42); c.lineTo(-s / 14, -s * 0.28); c.lineTo(s / 14, -s * 0.28); c.closePath(); c.fill(); c.restore();
-      if (dasar) { c.fillStyle = 'rgba(255,255,255,0.8)'; c.fillRect(x, y + s * 0.68, s, s * 0.25); }
-      c.fillStyle = '#374151'; c.font = 'bold ' + Math.round(s / 10) + 'px Arial'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('ruas terdekat', x + s / 2, y + s * 0.78); c.fillText(jarakTeks(o.d), x + s / 2, y + s * 0.9); c.textAlign = 'left'; }
-    c.fillStyle = '#DC2626'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x + s / 2, y + s / 2, Math.max(5, s / 20), 0, 7); c.fill(); c.stroke();
-    if (o.head != null && ada) { c.save(); c.translate(x + s / 2, y + s / 2); c.rotate(o.head * Math.PI / 180); c.fillStyle = '#1F3864'; c.beginPath(); c.moveTo(0, -s / 5); c.lineTo(-s / 22, -s / 12); c.lineTo(s / 22, -s / 12); c.closePath(); c.fill(); c.restore(); } }
+    if (o.diAtas) { var j = f(xy(o.diAtas.lat, o.diAtas.lon)); c.fillStyle = '#2563EB'; c.beginPath(); c.arc(j[0], j[1], 5, 0, 7); c.fill(); } }
+  c.restore();
+  if (o.lat) { var rt = Math.max(5, s / 20);
+    if (hd != null) { c.save(); c.translate(cx, cy); c.rotate(ikutHP ? 0 : hd * Math.PI / 180);   /* kerucut & panah arah hadap menempel di titik posisi */
+      c.fillStyle = 'rgba(37,99,235,0.28)'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, s * 0.3, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55); c.closePath(); c.fill();
+      c.fillStyle = '#1D4ED8'; c.strokeStyle = '#fff'; c.lineWidth = Math.max(1, s / 110); c.beginPath(); c.moveTo(0, -rt - s / 8); c.lineTo(-rt * 0.9, -rt * 0.55); c.lineTo(rt * 0.9, -rt * 0.55); c.closePath(); c.stroke(); c.fill(); c.restore(); }
+    c.fillStyle = '#DC2626'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, rt, 0, 7); c.fill(); c.stroke(); }
   if (dasar) { c.fillStyle = 'rgba(255,255,255,0.75)'; c.fillRect(x, y + s - s / 13, s, s / 13); c.fillStyle = '#333'; c.font = Math.round(s / 17) + 'px Arial'; c.textBaseline = 'bottom'; c.textAlign = 'left'; c.fillText('© OpenStreetMap', x + 4, y + s - 2); }   /* atribusi wajib OSM */
-  c.restore(); c.fillStyle = '#111'; c.font = 'bold ' + Math.round(s / 9) + 'px Arial'; c.textBaseline = 'top'; c.fillText('U', x + s - s / 7, y + 4); }
+  c.restore();
+  /* jarum utara: di pojok kanan atas, ikut berputar bila peta berputar */
+  var ux = x + s - s * 0.11, uy = y + s * 0.11, ur = s * 0.09; c.save(); c.fillStyle = 'rgba(255,255,255,0.92)'; c.beginPath(); c.arc(ux, uy, ur, 0, 7); c.fill(); c.translate(ux, uy); c.save(); c.rotate(putar);
+  c.fillStyle = '#DC2626'; c.beginPath(); c.moveTo(0, -ur * 0.95); c.lineTo(-ur * 0.35, -ur * 0.4); c.lineTo(ur * 0.35, -ur * 0.4); c.closePath(); c.fill(); c.restore();   /* jarum berputar, huruf U tetap tegak */
+  c.fillStyle = '#111'; c.font = 'bold ' + Math.round(ur * 0.95) + 'px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('U', 0, ur * 0.08); c.restore(); c.textAlign = 'left'; }
 
 /* ---------- pengaturan cap & logo (layar penuh, tersimpan di akun) */
 function lCap() { var O = S.opsi;
@@ -814,7 +835,7 @@ function videoMulai() { var v = $('kv'); if (S._siapRec) return; if (!S.stream |
       var c = cv.getContext('2d'), oc = ov.getContext('2d'), ket = ($('kKet') && $('kKet').value || '').trim(), o0 = S.kini || hitung() || {};
       var R = { t0: Date.now(), potong: [], cv: cv, o: o0, ket: ket, tCap: 0 };
       var gambar = function () { if (S.rec !== R) return; var now = Date.now();
-        if (now - R.tCap > 500) { R.tCap = now; oc.clearRect(0, 0, W, H); try { gambarCap(oc, W, H, S.kini || R.o, R.ket, hariWita(new Date())); } catch (e) { } }
+        if (now - R.tCap > 150) { R.tCap = now; oc.clearRect(0, 0, W, H); try { gambarCap(oc, W, H, S.kini || R.o, R.ket, hariWita(new Date())); } catch (e) { } }
         c.save(); c.translate(W / 2, H / 2); c.rotate((rot === 90 ? -90 : rot === 270 ? 90 : rot === 180 ? 180 : 0) * Math.PI / 180); c.drawImage(v, -w0 / 2, -h0 / 2, w0, h0); c.restore(); c.drawImage(ov, 0, 0);
         var d = Math.floor((now - R.t0) / 1000), e = $('kRec'); if (e) e.textContent = '● ' + pad(Math.floor(d / 60), 2) + ':' + pad(d % 60, 2) + ' / 01:00';
         if (now - R.t0 >= VID_MAKS * 1000) return videoStop();

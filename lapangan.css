@@ -131,3 +131,7 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 #pvv .pvvKet{color:#fff;text-align:center;font-size:13px;padding:6px}
 #pvv .pvvTbl{display:flex;gap:8px;padding:8px;flex-wrap:wrap}
 #pvv .pvvTbl button{flex:1;min-width:110px}
+
+/* v6.19 – tombol kunci peta: utara / arah hadap */
+#kArah{position:absolute;right:10px;top:46%;z-index:4;width:58px;height:58px;border-radius:50%;border:2px solid #fff8;background:#0009;color:#fff;font-size:19px;line-height:1.1;padding:0}
+#kArah small{display:block;font-size:9px}#kArah.on{border-color:#60A5FA;background:#1D4ED8cc}
