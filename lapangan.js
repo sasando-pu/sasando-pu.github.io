@@ -105,7 +105,7 @@ function lokasiTeks(o) { if (!o || !o.lat) return { sta: 'STA –', ruas: 'GPS b
   if (!o.w2) return { sta: st, ruas: o.rid + ' ' + pendek(o.ruas, 40) + ' · ' + Math.round(o.d) + ' m dari as · ' + satTeks(o) + ' (di luar PJN II)', warna: 'luar' };
   return { sta: st, ruas: o.rid + ' ' + o.ruas + ' · ' + Math.round(o.d) + ' m dari as', warna: 'ok' }; }
 function mulaiGps() { if (S.watch != null) return; if (!navigator.geolocation) { toast('HP ini tidak mendukung GPS di browser.'); return; }
-  S.watch = navigator.geolocation.watchPosition(function (g) { var c = g.coords; S.pos = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, spd: c.speed || 0, head: c.heading != null && !isNaN(c.heading) ? c.heading : null, t: g.timestamp }; perbarui(); },
+  S.watch = navigator.geolocation.watchPosition(function (g) { var c = g.coords; S.pos = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, spd: c.speed || 0, head: c.heading != null && !isNaN(c.heading) ? c.heading : null, t: g.timestamp, diterima: Date.now() }; S._jejak = (S._jejak || []).slice(-9); S._jejak.push({ lat: c.latitude, lon: c.longitude, w: Date.now() }); perbarui(); },
     function (e) { toast(e.code === 1 ? 'Izin lokasi ditolak. Buka Setelan browser › Izin situs › Lokasi.' : 'GPS belum terkunci: ' + e.message, 5000); }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 }); }
 function hentiGps() { if (S.watch != null) navigator.geolocation.clearWatch(S.watch); S.watch = null; }
 /* v4.71: izin sensor (iPhone) diminta LANGSUNG di ketukan tombol Kamera/Jelajah; kompas untuk arah, gravitasi untuk orientasi foto */
@@ -212,7 +212,7 @@ function panduanPasang() { var and = '<ol><li>Buka alamat ini di <b>Chrome</b>.<
 /* ---------- layar */
 function layar(m) { S.mode = m; $('bKembali').classList.toggle('hide', m === 'menu' || m === 'masuk');
   if (m !== 'kamera') tutupKamera(); if (m !== 'jelajah') tutupJelajah(); if (m !== 'kamera' && m !== 'jelajah' && m !== 'cap') { clearTimeout(S.gpsT); S.gpsT = setTimeout(function () { if (S.mode !== 'kamera' && S.mode !== 'jelajah') hentiGps(); }, 120000); kompasHenti(); wake(false); }   /* v4.75 K22: GPS dibiarkan 2 menit */
-  if (m === 'masuk') return lMasuk(); if (m === 'menu') return lMenu(); if (m === 'kamera') return siapData(lKamera); if (m === 'jelajah') return siapData(lJelajah); if (m === 'data') return lData(); if (m === 'antre') return lAntre(); if (m === 'cap') return lCap(); if (m === 'fotosaya') return lFotoSaya(); if (m === 'perjalanan') return lPerjalanan(); }
+  if (m === 'masuk') return lMasuk(); if (m === 'menu') return lMenu(); if (m === 'kamera') { lKamera(); return siapData(function () { if (S.mode === 'kamera') perbarui(); }, true); } if (m === 'jelajah') return siapData(lJelajah); if (m === 'data') return lData(); if (m === 'antre') return lAntre(); if (m === 'cap') return lCap(); if (m === 'fotosaya') return lFotoSaya(); if (m === 'perjalanan') return lPerjalanan(); }
 function lMasuk(pesan) {   /* v6.16 E: email dulu → PIN atau OTP → profil dari sheet (akun baru isi profil setelah OTP) */
   var AK = akunTerakhir(), kunci = !!(S.t && LS.getItem('lapKunci'));
   if (kunci) { var pf = null; try { pf = JSON.parse(LS.getItem('lapProf') || 'null'); } catch (e) { } if (pf) AK = { email: pf.email || (pf.tingkat === 'penuh' ? 'akun SASANDO' : ''), nama: pf.nama, instansi: pf.instansi }; }
@@ -295,9 +295,10 @@ var BATAS_EMAIL = new Date('2027-01-01T00:00:00+08:00'), BATAS_EMAIL_TEKS = '31 
 function lewatBatas() { return Date.now() >= BATAS_EMAIL.getTime(); }
 function tandaiModeLap(o) { if (o && (o.tingkat === 'lapangan' || o.tingkat === 'langsung')) LS.setItem('lapMode', '1'); else if (o && o.tingkat === 'penuh') LS.removeItem('lapMode'); }   /* v6.17 A: peluncur langsung ke Lapangan */
 function layarMuat(t) { return '<div class="muatP"><img src="icon-192-v3.png" alt=""><b>SASANDO</b><span>Sistem Analisis &amp; Sandingan Data Operasional</span><span>Satker Pelaksanaan Jalan Nasional</span><span>Wilayah II Provinsi NTT</span><i></i><small>' + t + '</small></div>'; }   /* v6.21: layar muat seperti SASANDO utama */
-function muatProfil() { app.innerHTML = layarMuat('Memeriksa akun…');
-  api({ api: 'cek', t: S.t, ua: navigator.userAgent.slice(0, 60) }).then(function (o) { if (o.wajib) { S.prof = o; app.innerHTML = '<div class="kartu"><h2>Wajib email</h2><div class="note">Masuk tanpa email dihentikan sejak ' + BATAS_EMAIL_TEKS + '. Kaitkan akun ini ke email Anda untuk melanjutkan – foto lama tetap ikut.</div><button class="btn lebar" id="wKait">✉ Kaitkan ke email & PIN</button></div>'; $('wKait').onclick = kaitkanEmail; return; } S.prof = o; LS.setItem('lapProf', JSON.stringify(o)); tandaiModeLap(o); if (o.tingkat === 'lapangan' && o.email) simpanAkun(o); $('hdrU').textContent = o.nama + (o.tingkat === 'penuh' ? ' · akun SASANDO' : o.instansi ? ' · ' + o.instansi : ''); muatSetel(); lanjutAwal(); })
-    .catch(function (e) { if (/LOGIN/.test(e.message)) { LS.removeItem('lapTok'); S.t = ''; return lMasuk({ t: 'Sesi lapangan berakhir. Bila Anda sudah login di SASANDO, ketuk “Sambungkan akun SASANDO”.', sambung: 1 }); }
+function muatProfil(diam) { if (!diam) app.innerHTML = layarMuat('Memeriksa akun…');
+  api({ api: 'cek', t: S.t, ua: navigator.userAgent.slice(0, 60) }).then(function (o) { if (o.wajib) { S.prof = o; if (diam) layar('menu'); app.innerHTML = '<div class="kartu"><h2>Wajib email</h2><div class="note">Masuk tanpa email dihentikan sejak ' + BATAS_EMAIL_TEKS + '. Kaitkan akun ini ke email Anda untuk melanjutkan – foto lama tetap ikut.</div><button class="btn lebar" id="wKait">✉ Kaitkan ke email & PIN</button></div>'; $('wKait').onclick = kaitkanEmail; return; } S.prof = o; LS.setItem('lapProf', JSON.stringify(o)); tandaiModeLap(o); if (o.tingkat === 'lapangan' && o.email) simpanAkun(o); $('hdrU').textContent = o.nama + (o.tingkat === 'penuh' ? ' · akun SASANDO' : o.instansi ? ' · ' + o.instansi : ''); muatSetel(); if (diam) kirimAntre(); else lanjutAwal(); })
+    .catch(function (e) { if (/LOGIN/.test(e.message)) { LS.removeItem('lapTok'); S.t = ''; if (diam) layar('masuk'); return lMasuk({ t: 'Sesi lapangan berakhir. Bila Anda sudah login di SASANDO, ketuk “Sambungkan akun SASANDO”.', sambung: 1 }); }
+      if (diam) { $('hdrU').textContent = (S.prof && S.prof.nama || '') + ' · offline'; return; }
       var p = null; try { p = JSON.parse(LS.getItem('lapProf') || 'null'); } catch (er) { } if (p) { S.prof = p; $('hdrU').textContent = p.nama + ' · offline'; lanjutAwal(); } else lMasuk({ t: 'Tidak bisa menghubungi SASANDO: ' + esc(e.message) }); }); }
 var AWAL = null, AWAL_TJ = null;   /* v4.76 J12: tujuan dari popup peta SASANDO (#m=jelajah&tj=lat,lon,nama) */
 function lanjutAwal() { kirimAntre(); var m = AWAL; AWAL = null; layar(m || 'menu');
@@ -328,10 +329,10 @@ function saringData() { try { return JSON.parse(LS.getItem('lapSaring') || 'null
 function unduhData(paksa) { var sr = saringData(); toast('Mengunduh data ruas jalan nasional ' + (sr ? sr.v : 'NTT') + '…', 20000);
   return api(Object.assign({ api: 'data', t: S.t }, sr ? { f: sr.f, v: sr.v } : {})).then(function (D) { S.data = D; S.idx = null; S.graf = null; return kvSet('data', D).then(function () { toast('✓ Data offline siap (' + D.ruas.length + ' ruas).', 3000); return D; }); })
     .catch(function (e) { if (/LOGIN/.test(e.message)) { LS.removeItem('lapTok'); lMasuk({ t: 'Sesi berakhir – masuk lagi.' }); throw e; } toast('Gagal mengunduh: ' + esc(e.message) + (S.data ? ' – memakai data tersimpan.' : ''), 6000); if (!paksa && S.data) return S.data; throw e; }); }
-function siapData(cb) { var go = function () { if (!S.idx) S.idx = bangunIdx(S.data); cb(); };
+function siapData(cb, diam) { var go = function () { if (!S.idx) S.idx = bangunIdx(S.data); cb(); };
   var lama = function (D) { return !D.versi || D.versi < 3 || Date.now() - Date.parse(D.dibuat) > 864e5; };   /* v4.74 K6: paket data versi lama (tanpa ruas satker lain) diganti otomatis */
   if (S.data) { if (navigator.onLine && lama(S.data)) unduhData().then(go, go); else go(); return; }
-  kvGet('data').then(function (D) { if (D && navigator.onLine && lama(D)) { S.data = D; unduhData().then(go, go); } else if (D) { S.data = D; go(); } else if (navigator.onLine) unduhData(true).then(go, function () { layar('menu'); }); else { toast('Data offline belum ada. Buka sekali saat ada sinyal.', 6000); layar('menu'); } }); }
+  kvGet('data').then(function (D) { if (D && navigator.onLine && lama(D)) { S.data = D; unduhData().then(go, go); } else if (D) { S.data = D; go(); } else if (navigator.onLine) unduhData(!diam).then(go, function () { if (!diam) layar('menu'); else toast('Data STA belum terunduh – periksa sinyal.', 5000); }); else { toast('Data offline belum ada. Buka sekali saat ada sinyal.', 6000); if (!diam) layar('menu'); } }); }
 
 /* ---------- Kamera STA */
 var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -352,7 +353,7 @@ function lKamera() {
     '<div id="kamInfo"><div class="sta" id="kS">STA –</div><div class="ru" id="kR">Menunggu GPS…</div><div id="kD" class="ket2"></div><div class="jb" id="kJ"></div></div>' +
     '<div id="kamBawah"><div id="kamGal" class="rl" title="Antrean & galeri"></div><input id="kKet" placeholder="Keterangan (opsional): lubang, longsor…" maxlength="120"><button id="jepret" aria-label="Ambil foto"></button></div><div id="kMode"><button data-m="foto" class="on">Foto</button><button data-m="video">Video</button></div><div id="kRec"></div><input type="file" id="kF" accept="image/*" capture="environment" class="hide">';
   document.body.appendChild(d);
-  $('kX').onclick = function () { var j = JL.dariJel; JL.dariJel = 0; layar(j ? 'jelajah' : 'menu'); }; $('kX').querySelector('.pj').textContent = JL.dariJel ? ' Jelajah' : ' Menu'; $('kO').onclick = function () { layar('cap'); }; $('jepret').onclick = function () { if (S.kamMode === 'video') videoTombol(); else jepret(); }; S.kamMode = 'foto'; [].slice.call(d.querySelectorAll('#kMode button')).forEach(function (b) { b.onclick = function () { modeKamera(b.getAttribute('data-m')); }; }); $('kamGal').onclick = function () { layar('antre'); };
+  $('kX').onclick = function () { var j = JL.dariJel; JL.dariJel = 0; layar(j ? 'jelajah' : 'menu'); }; $('kX').querySelector('.pj').textContent = JL.dariJel ? ' Jelajah' : ' Menu'; $('kO').onclick = function () { layar('cap'); }; $('jepret').onclick = function () { if (S.kamMode === 'video') videoTombol(); else jepret(); }; var iv = document.createElement('button'); iv.id = 'kIvl'; iv.onclick = ivlPanel; d.appendChild(iv); S.ivlOto = false; S._ivlB = null; ivlTulis(); clearInterval(S._gpsTik); S._gpsTik = setInterval(function () { if (S.mode !== 'kamera') return clearInterval(S._gpsTik); tandaGps(); }, 2000); S.kamMode = 'foto'; [].slice.call(d.querySelectorAll('#kMode button')).forEach(function (b) { b.onclick = function () { modeKamera(b.getAttribute('data-m')); }; }); $('kamGal').onclick = function () { layar('antre'); };
   var rl = { auto: ' otomatis', '0': ' tegak', datar: ' mendatar', '90': ' mendatar', '270': ' mendatar' }, ur = ['auto', '0', 'datar'];
   $('kRotT').textContent = rl[S.opsi.rotMan] || rl.auto; $('kRot').onclick = function () { S.opsi.rotMan = ur[(ur.indexOf(S.opsi.rotMan) + 1) % 3]; $('kRotT').textContent = rl[S.opsi.rotMan]; simpanOpsi(); putarInfo(); toast('Orientasi foto:' + rl[S.opsi.rotMan], 1800); };
   var arahTulis = function () { var h = S.opsi.petaArah === 'hadap'; $('kArahT').innerHTML = h ? '⬆<small>Arah hadap</small>' : '🧭<small>Utara</small>'; $('kArah').setAttribute('aria-label', h ? 'Peta mengikuti arah hadap – ketuk untuk kunci utara' : 'Peta utara di atas – ketuk untuk kunci arah hadap'); $('kArah').classList.toggle('on', h); };
@@ -390,7 +391,7 @@ function ubinPrefetch(o) { if (!o || !o.lat || S.opsi.petaDasar === false || !na
   try { var cv = document.createElement('canvas'); cv.width = cv.height = 64; petaDasar(cv.getContext('2d'), 0, 0, 64, o.lat, o.lon, 300); } catch (e) { } }
 function perbarui() { var o = hitung(); S.kini = o; ubinPrefetch(o);
   if (S.mode === 'kamera' && $('kS')) { var p = S.pos, L = lokasiTeks(o);
-    $('kGps').textContent = p ? 'GPS ±' + Math.round(p.acc) + ' m' + (p.acc > 20 ? ' (kasar)' : '') : 'Menunggu GPS…';
+    tandaGps(); ivlTulis(); ivlCek(o);
     $('kS').textContent = L.sta; $('kR').innerHTML = '<span class="' + (L.warna === 'luar' ? 'luar' : '') + '">' + esc(L.ruas) + '</span>';
     $('kD').textContent = o && o.lat ? o.lat.toFixed(6) + ', ' + o.lon.toFixed(6) + (o.arah ? ' · Arah ' + o.arah : '') : '';
     $('kJ').innerHTML = o && o.diAtas ? 'Di atas jembatan ' + esc(o.diAtas.n) + ' (STA ' + fmtSta(o.diAtas.sta) + ')' : o && o.jNaik && o.jNaik.sta - o.sta <= 300 ? 'Jembatan ' + esc(o.jNaik.n) + ' di STA ' + fmtSta(o.jNaik.sta) + ' (±' + Math.round(o.jNaik.sta - o.sta) + ' m)' : '';
@@ -400,7 +401,36 @@ function rotFoto() { var m = S.opsi.rotMan, so = sudutLayar();
   if (m === '90' || m === '270') m = S.opsi.rotMan = 'datar';   /* v4.75 K15: pilihan lama dipetakan */
   if (m === 'datar') return so === 90 || so === 270 ? 0 : ((S.rot === 90 || S.rot === 270) ? S.rot : (S.rotSisi || 90));   /* mendatar: sisi kiri/kanan tetap dari sensor */
   return m === 'auto' ? ((S.rot || 0) - so + 360) % 360 : +m; }   /* v4.74 K5: bila browser sudah memutar halaman, foto tidak diputar dua kali */
-function jepret() { var v = $('kv'); if (!S.stream || !v || !v.videoWidth) { $('kF').click(); return; } var zd = S.zd || 1;
+/* v6.30: kesiapan GPS (browser tidak menyediakan jumlah satelit: dipakai akurasi + kestabilan) */
+function statusGps() { var p = S.pos; if (!p) return { w: 'merah', t: 'Menunggu GPS…', p: 'GPS…' };
+  var a = Math.round(p.acc), R = (S._jejak || []).filter(function (x) { return Date.now() - x.w < 6000; }), goyang = 0;
+  if (!(p.spd > 1)) R.forEach(function (x) { var dy = (x.lat - p.lat) * 111320, dx = (x.lon - p.lon) * 111320 * Math.cos(p.lat * Math.PI / 180); goyang = Math.max(goyang, Math.hypot(dx, dy)); });
+  if (!S.idx) return { w: 'merah', t: 'Data STA dimuat… ±' + a + ' m', p: '… data STA' };
+  if (p.acc > 20) return { w: 'merah', t: 'GPS lemah ±' + a + ' m', p: '✕ ±' + a + ' m' };
+  if (p.acc > 10 || goyang > 10 || Date.now() - p.diterima > 15000) return { w: 'kuning', t: 'GPS ±' + a + ' m – tunggu sebentar', p: '! ±' + a + ' m' };
+  return { w: 'hijau', t: 'GPS siap ±' + a + ' m', p: '✓ ±' + a + ' m' }; }
+function izinAmbil() { var g = statusGps();
+  if (g.w === 'merah') return confirm(g.t + '\n\nLokasi/STA berisiko TIDAK AKURAT. Tunggu sampai indikator hijau.\nTetap ambil?');
+  if (g.w === 'kuning') toast('⚠ Akurasi belum optimal – lokasi bisa selisih beberapa meter.', 3000);
+  return true; }
+function tandaGps() { var e = $('kGps'); if (!e) return; var g = statusGps(); e.textContent = g.p; e.title = g.t; e.className = 'g-' + g.w; }
+/* v6.30: interval STA + jepret otomatis */
+var IVL = [1, 5, 10, 25, 50, 100];
+function ivl() { return IVL.indexOf(+S.opsi.ivl) >= 0 ? +S.opsi.ivl : 50; }
+function ivlTulis() { var b = $('kIvl'); if (!b) return; var t = '⟳ tiap ' + ivl() + ' m · Otomatis ' + (S.ivlOto ? 'NYALA' : 'mati'), o = S.kini;
+  if (S._fotoLok && o && o.lat) { var dy = (o.lat - S._fotoLok[0]) * 111320, dx = (o.lon - S._fotoLok[1]) * 111320 * Math.cos(o.lat * Math.PI / 180); t += ' · +' + Math.round(Math.hypot(dx, dy)) + ' m dari foto terakhir'; }
+  b.textContent = t; b.classList.toggle('on', !!S.ivlOto); }
+function ivlPanel() { var p = $('kIvlP'); if (p) return p.remove(); p = document.createElement('div'); p.id = 'kIvlP';
+  p.innerHTML = '<b>Foto per berapa meter?</b><div>' + IVL.map(function (n) { return '<button data-n="' + n + '"' + (n === ivl() ? ' class="on"' : '') + '>' + n + ' m</button>'; }).join('') + '</div><button id="kIvlO">Jepret otomatis: ' + (S.ivlOto ? 'NYALA' : 'mati') + '</button><small>Akurasi GPS HP sekitar ±5 m: interval di bawah 25 m bisa meleset atau terlewat.</small>';
+  $('kam').appendChild(p);
+  [].forEach.call(p.querySelectorAll('[data-n]'), function (x) { x.onclick = function () { S.opsi.ivl = +x.getAttribute('data-n'); simpanOpsi(); S._ivlB = null; p.remove(); ivlTulis(); if (ivl() < 25) toast('Interval rapat: hasil jepret otomatis bisa meleset.', 3500); }; });
+  $('kIvlO').onclick = function () { S.ivlOto = !S.ivlOto; S._ivlB = null; S._ivlSudah = {}; p.remove(); ivlTulis(); toast(S.ivlOto ? 'Jepret otomatis tiap ' + ivl() + ' m (mode Foto, GPS tidak merah).' : 'Jepret otomatis dimatikan.', 3000); }; }
+function ivlCek(o) { if (!S.ivlOto || S.mode !== 'kamera' || S.kamMode === 'video' || $('pv') || !o || !o.dekat || !o.staAda || !S.stream) return;
+  var v = $('kv'); if (!v || !v.videoWidth || statusGps().w === 'merah') return;
+  var n = ivl(), b = Math.floor(o.sta / n); if (S._ivlB == null || S._ivlR !== o.rid) { S._ivlB = b; S._ivlR = o.rid; return; }
+  if (b === S._ivlB) return; var m = Math.max(b, S._ivlB) * n, k = o.rid + ':' + m; S._ivlB = b; S._ivlSudah = S._ivlSudah || {};
+  if (S._ivlSudah[k] || Date.now() - (S._ivlT || 0) < 2000) return; S._ivlSudah[k] = 1; S._ivlT = Date.now(); S._oto = true; jepret(true); }
+function jepret(oto) { if (oto !== true) { S._oto = false; if (!izinAmbil()) return; } var v = $('kv'); if (!S.stream || !v || !v.videoWidth) { $('kF').click(); return; } var zd = S.zd || 1;
   if (zd <= 1) return stempel(v, v.videoWidth, v.videoHeight, rotFoto());
   var w = Math.round(v.videoWidth / zd), h = Math.round(v.videoHeight / zd), c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(v, (v.videoWidth - w) / 2, (v.videoHeight - h) / 2, w, h, 0, 0, w, h); stempel(c, w, h, rotFoto()); }
 /* ---------- v6.28: zoom adaptif – lensa & rentang dibaca dari HP saat kamera dibuka; sisanya zoom digital (potong tengah) */
@@ -647,7 +677,9 @@ function simpanFoto(blob, nama, meta) {
   if ($('kamGal')) $('kamGal').style.backgroundImage = 'url(' + url + ')'; if ($('kKet')) { $('kKet').value = ''; lapisan(); }
   if (S.opsi.simpanOto) unduh(url, nama);
   if (JL.trip) { JL.trip.foto.push({ uid: uid, nama: nama, sta: meta.sta, t: Date.now(), lat: meta.lat, lon: meta.lon }); simpanTrip(); }
-  pratinjau({ url: url, blob: blob, nama: nama, meta: meta, uid: uid, baru: true, mk: mk });
+  if (meta.lat) { S._fotoLok = [meta.lat, meta.lon]; ivlTulis(); }
+  if (S._oto) { S._oto = false; toast('📷 Otomatis: STA ' + (meta.sta || '–') + (mk === 'tidak' ? ' (tidak masuk antrean)' : ''), 1800); if (mk === 'tidak' && !S.opsi.simpanOto) unduh(url, nama); }
+  else pratinjau({ url: url, blob: blob, nama: nama, meta: meta, uid: uid, baru: true, mk: mk });
   if (mk === 'tidak') return;
   var r = new FileReader(); r.onload = function () { miniatur(r.result, function (th) {
     var st = mk === 'manual' ? 'ditahan' : mk === 'tunda' ? 'tunda' : 'menunggu';
@@ -656,7 +688,7 @@ function simpanFoto(blob, nama, meta) {
 }
 function antreAmbil(uid) { return idb('antre', 'readonly', function (s) { return s.get(uid); }); }
 function antreUbah(uid, st) { return antreAmbil(uid).then(function (x) { if (!x) return null; x.st = st; x.siapT = Date.now(); return idb('antre', 'readwrite', function (s) { return s.put(x); }).then(function () { return x; }); }); }
-function pratinjau(x) { var v = $('pv'); if (v) v.remove(); v = document.createElement('div'); v.id = 'pv';
+function pratinjau(x) { pulihSkala(); var v = $('pv'); if (v) v.remove(); v = document.createElement('div'); v.id = 'pv';
   v.innerHTML = '<img src="' + x.url + '" alt=""><div class="pvB"><div id="pvK" class="pvK"></div><div class="pvN">' + esc(x.nama) + (x.st ? ' · ' + esc(x.st) : '') + '</div>' +
     '<button class="btn k" id="pvS">⬇ Simpan ke ' + (IOS ? 'Foto' : 'HP') + '</button><button class="btn o" id="pvB">⬆ Bagikan</button>' + (x.baru ? '<button class="btn o" id="pvU">📷 Lanjut</button>' : '<button class="btn o" id="pvU">Tutup</button>') + '<button class="btn o" id="pvH">🗑 Hapus</button></div>';
   document.body.appendChild(v);
@@ -914,7 +946,7 @@ function modeKamera(m) { if (S.rec) return toast('Hentikan rekaman dulu.', 2000)
   S.kamMode = m; var k = $('kam'); if (!k) return; k.classList.toggle('mVideo', m === 'video');
   [].slice.call(document.querySelectorAll('#kMode button')).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); });
   $('jepret').setAttribute('aria-label', m === 'video' ? 'Mulai rekam video' : 'Ambil foto'); }
-function videoTombol() { if (S.rec) videoStop(); else videoMulai(); }
+function videoTombol() { if (S.rec) videoStop(); else if (izinAmbil()) videoMulai(); }
 function videoMulai() { var v = $('kv'); if (S._siapRec) return; if (!S.stream || !v || !v.videoWidth) return toast('Kamera belum siap.', 2500);
   S._siapRec = 1;
   navigator.mediaDevices.getUserMedia({ audio: true }).catch(function () { toast('Mikrofon tidak diizinkan – video direkam tanpa suara.', 3500); return null; }).then(function (mik) {
@@ -942,7 +974,9 @@ function videoMulai() { var v = $('kv'); if (S._siapRec) return; if (!S.stream |
   }); }
 function videoStop() { var R = S.rec; if (!R) return; S.rec = null; R.dtk = Math.round((Date.now() - R.t0) / 100) / 10; cancelAnimationFrame(R.raf); var k = $('kam'); if (k) k.classList.remove('rek'); try { R.mr.stop(); } catch (e) { } }
 document.addEventListener('visibilitychange', function () { if (document.hidden && S.rec) videoStop(); });
-function videoSelesai(R, mime) { var tipe = /mp4/.test(mime) ? 'video/mp4' : 'video/webm', blob = new Blob(R.potong, { type: tipe }); if (!blob.size) return toast('Rekaman kosong – coba lagi.', 4000);
+function pulihSkala() { var a = document.activeElement; if (a && a.blur) a.blur(); var m = document.querySelector('meta[name=viewport]'); if (m) { var c = m.getAttribute('content'); m.setAttribute('content', c + ', minimum-scale=1'); setTimeout(function () { m.setAttribute('content', c); }, 300); } window.scrollTo(0, 0); }
+['gesturestart', 'gesturechange'].forEach(function (n) { document.addEventListener(n, function (e) { if ($('kam') || $('pvv') || $('pv')) e.preventDefault(); }, { passive: false }); });
+function videoSelesai(R, mime) { pulihSkala(); var tipe = /mp4/.test(mime) ? 'video/mp4' : 'video/webm', blob = new Blob(R.potong, { type: tipe }); if (!blob.size) return toast('Rekaman kosong – coba lagi.', 4000);
   var o = R.o, wt = hariWita(new Date(R.t0)), sta = o.dekat && o.staAda ? fmtSta(o.sta, S.opsi.sta) : '', url = URL.createObjectURL(blob);
   var nama = wt.file + '_STA-' + (sta ? sta.replace('+', '') : 'luar') + (tipe === 'video/mp4' ? '.mp4' : '.webm');
   var meta = { lat: o.lat, lon: o.lon, acc: o.acc, rid: o.rid || '', ruas: o.ruas || '', sta: sta, ket: R.ket, dtk: R.dtk, ppk: o.w2 ? o.ppk || '' : '' };
@@ -968,6 +1002,9 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   if (q.tj) { var tj = q.tj.split(','), la = +tj[0], lo = +tj[1]; if (isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180) AWAL_TJ = { j: 'titik', id: '', n: tj.slice(2).join(',').slice(0, 80) || 'Titik dari peta SASANDO', lat: la, lon: lo }; }
   if (h) history.replaceState(null, '', location.pathname);
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(API)) { app.innerHTML = '<div class="kartu msg err">Alamat SASANDO belum diisi di config.js.</div>'; return; }
-  S.t = S.t || LS.getItem('lapTok') || ''; if (S.t && LS.getItem('lapKunci')) lMasuk(); else if (S.t) muatProfil(); else lMasuk();
+  S.t = S.t || LS.getItem('lapTok') || ''; var simpan = null; try { simpan = JSON.parse(LS.getItem('lapProf') || 'null'); } catch (e) { }
+  if (S.t && LS.getItem('lapKunci')) lMasuk();
+  else if (S.t && simpan && !simpan.wajib && !q.t) { S.prof = simpan; $('hdrU').textContent = simpan.nama || ''; AWAL = AWAL || 'kamera'; lanjutAwal(); muatProfil(true); }   /* v6.30: pernah masuk → langsung kamera */
+  else if (S.t) muatProfil(); else lMasuk();
 })();
 })();

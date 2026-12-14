@@ -2,7 +2,7 @@
    Menyimpan kerangka peluncur & halaman Lapangan (kamera, jelajah) agar bisa dipakai tanpa sinyal.
    Data SASANDO tidak disimpan di sini: data lapangan disimpan halaman Lapangan di HP (IndexedDB) setelah login.
    Ubin peta hanya yang pernah dilihat (maks. 1500), tidak diunduh massal. */
-var C = 'sasando-peluncur-v629', CT = 'sasando-ubin-v1', MAKS_UBIN = 1500;
+var C = 'sasando-peluncur-v630', CT = 'sasando-ubin-v1', MAKS_UBIN = 1500;
 var A = ['./', './index.html', './logo-pu.svg', './config.js', './manifest.webmanifest', './icon-192-v3.png', './icon-512-v3.png', './icon-maskable-512-v3.png', './apple-touch-icon-v3.png', './lapangan.html', './lapangan.js', './lapangan.css',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(C).then(function (c) { return Promise.all(A.map(function (u) { return c.add(u).catch(function () { }); })); }).then(function () { return self.skipWaiting(); })); });
@@ -18,6 +18,12 @@ self.addEventListener('fetch', function (e) {
   }
   if (u.hostname === 'cdnjs.cloudflare.com') { e.respondWith(caches.match(e.request).then(function (r) { return r || fetch(e.request).then(function (n) { if (n.ok) { var k = n.clone(); caches.open(C).then(function (c) { c.put(e.request, k); }); } return n; }); })); return; }
   if (u.origin !== location.origin) return;
+  if (/\/(lapangan\.(html|js|css)|config\.js|index\.html)$|\/$/.test(u.pathname)) {   /* v6.30: buka seketika dari simpanan, diperbarui di belakang */
+    var baru = fetch(e.request, { cache: 'no-cache' }).then(function (r) { if (r && r.ok) { var k = r.clone(); return caches.open(C).then(function (c) { return c.put(e.request, k); }).then(function () { return r; }); } return r; });
+    e.waitUntil(baru.catch(function () { }));
+    e.respondWith(caches.open(C).then(function (c) { return c.match(e.request, { ignoreSearch: true }).then(function (r) { return r || baru; }); }));
+    return;
+  }
   e.respondWith(fetch(e.request).then(function (r) { if (r && r.ok) { var c2 = r.clone(); caches.open(C).then(function (c) { c.put(e.request, c2); }); } return r; })
     .catch(function () { return caches.match(e.request, { ignoreSearch: true }).then(function (r) { return r || caches.match(/lapangan/.test(u.pathname) ? './lapangan.html' : './index.html'); }); }));
 });
