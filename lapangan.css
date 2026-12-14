@@ -145,3 +145,12 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 #izinM{position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
 #izinM .kartu{width:100%;max-width:420px;max-height:90vh;overflow:auto;margin:0}#izinM .lebar{width:100%;margin-top:8px}.izB{padding:4px 0}#izinM pre{white-space:pre-wrap;word-break:break-all;font-size:11px;user-select:text}
 #hdr{background:#14274A!important;border-bottom:3px solid #F2C14E}
+
+/* v6.28 zoom */
+#kam{touch-action:none}
+#kZoom{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(146px + env(safe-area-inset-bottom));display:flex;gap:6px;background:#0008;border-radius:22px;padding:4px;z-index:5}
+#kZoom button{min-width:38px;height:38px;border:0;border-radius:50%;background:none;color:#fff;font:600 12px system-ui}
+#kZoom button.on{background:#fff;color:#111}
+#kam #kamInfo{bottom:calc(196px + env(safe-area-inset-bottom))}
+@media (orientation:landscape) and (max-height:560px){#kZoom{left:12px;transform:none;bottom:calc(10px + env(safe-area-inset-bottom))}#kam #kamInfo{bottom:calc(64px + env(safe-area-inset-bottom))}}
+#kam.rek #kZoom{bottom:calc(120px + env(safe-area-inset-bottom))}
