@@ -96,14 +96,16 @@ function satPendek(o) { var s = o.sat || '', m; if (!s && (m = String(o.ppk || '
   m = s.match(/^Wilayah\s*(\d)/i); if (m) return 'PJN ' + (['', 'I', 'II', 'III', 'IV', 'V'][+m[1]] || m[1]); return s ? s.replace(/^Satker\s+/i, '') : 'satker lain'; }
 function satTeks(o) { return satPendek(o) + (o.ppk ? ' · ' + o.ppk : ''); }
 function pendek(t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n - 1).trim() + '…' : t; }
+/* v6.31: jarak dari as hanya ditulis bila > 15 m */
+function jarakAs(d) { return d > 15 ? ' · ' + jarakTeks(d) + ' dari as' : ''; }
 /* baris status lokasi untuk layar & cap */
 function lokasiTeks(o) { if (!o || !o.lat) return { sta: 'STA –', ruas: 'GPS belum terkunci', warna: 'luar' };
-  if (o.ijd && (!o.dekat || o.ijd.d + 5 < (o.d == null ? 1e9 : o.d))) return { sta: 'STA ' + fmtSta(o.ijd.sta, S.opsi.sta) + (o.ijd.perk ? ' (perk.)' : ''), ruas: 'IJD ' + o.ijd.sub + (o.ijd.kab ? ' · ' + o.ijd.kab : '') + (o.ijd.pk.length ? ' · paket ' + o.ijd.pk.join(', ') : '') + ' · ' + Math.round(o.ijd.d) + ' m dari as', warna: 'ok', ijd: 1 };   /* v4.76 J14 */
+  if (o.ijd && (!o.dekat || o.ijd.d + 5 < (o.d == null ? 1e9 : o.d))) return { sta: 'STA ' + fmtSta(o.ijd.sta, S.opsi.sta) + (o.ijd.perk ? ' (perk.)' : ''), ruas: 'IJD ' + o.ijd.sub + (o.ijd.kab ? ' · ' + o.ijd.kab : '') + (o.ijd.pk.length ? ' · paket ' + o.ijd.pk.join(', ') : '') + jarakAs(o.ijd.d), warna: 'ok', ijd: 1 };   /* v4.76 J14 */
   if (!o.rid) return { sta: 'STA –', ruas: 'Di luar ruas nasional', warna: 'luar' };
-  if (!o.dekat) return { sta: o.staAda ? 'STA ' + fmtSta(o.sta, S.opsi.sta) : 'STA –', ruas: 'Di luar ruas nasional · ' + (o.staAda ? 'STA titik tegak lurus terdekat di ' : 'terdekat ') + o.rid + ' ' + pendek(o.ruas, 30) + ' (' + satPendek(o) + ') · ' + jarakTeks(o.d) + (o.ke ? ' ke ' + o.ke : ''), warna: 'luar' };   /* v4.75 K18: STA titik tegak lurus terdekat */
+  if (!o.dekat) return { sta: o.staAda ? 'STA ' + fmtSta(o.sta, S.opsi.sta) : 'STA –', ruas: 'Di luar ruas nasional · ' + (o.staAda ? 'STA ⊥ ' : 'terdekat ') + pendek(o.ruas, 30) + ' (' + satPendek(o) + ') · ' + jarakTeks(o.d) + (o.ke ? ' ke ' + o.ke : ''), warna: 'luar' };   /* v4.75 K18: STA titik tegak lurus terdekat */
   var st = o.staAda ? 'STA ' + fmtSta(o.sta, S.opsi.sta) : 'STA –';
-  if (!o.w2) return { sta: st, ruas: o.rid + ' ' + pendek(o.ruas, 40) + ' · ' + Math.round(o.d) + ' m dari as · ' + satTeks(o) + ' (di luar PJN II)', warna: 'luar' };
-  return { sta: st, ruas: o.rid + ' ' + o.ruas + ' · ' + Math.round(o.d) + ' m dari as', warna: 'ok' }; }
+  if (!o.w2) return { sta: st, ruas: pendek(o.ruas || o.rid, 40) + jarakAs(o.d) + ' · ' + satTeks(o) + ' (di luar PJN II)', warna: 'luar' };
+  return { sta: st, ruas: (o.ruas || o.rid) + jarakAs(o.d), warna: 'ok' }; }
 function mulaiGps() { if (S.watch != null) return; if (!navigator.geolocation) { toast('HP ini tidak mendukung GPS di browser.'); return; }
   S.watch = navigator.geolocation.watchPosition(function (g) { var c = g.coords; S.pos = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, spd: c.speed || 0, head: c.heading != null && !isNaN(c.heading) ? c.heading : null, t: g.timestamp, diterima: Date.now() }; S._jejak = (S._jejak || []).slice(-9); S._jejak.push({ lat: c.latitude, lon: c.longitude, w: Date.now() }); perbarui(); },
     function (e) { toast(e.code === 1 ? 'Izin lokasi ditolak. Buka Setelan browser › Izin situs › Lokasi.' : 'GPS belum terkunci: ' + e.message, 5000); }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 }); }
@@ -353,7 +355,7 @@ function lKamera() {
     '<div id="kamInfo"><div class="sta" id="kS">STA –</div><div class="ru" id="kR">Menunggu GPS…</div><div id="kD" class="ket2"></div><div class="jb" id="kJ"></div></div>' +
     '<div id="kamBawah"><div id="kamGal" class="rl" title="Antrean & galeri"></div><input id="kKet" placeholder="Keterangan (opsional): lubang, longsor…" maxlength="120"><button id="jepret" aria-label="Ambil foto"></button></div><div id="kMode"><button data-m="foto" class="on">Foto</button><button data-m="video">Video</button></div><div id="kRec"></div><input type="file" id="kF" accept="image/*" capture="environment" class="hide">';
   document.body.appendChild(d);
-  $('kX').onclick = function () { var j = JL.dariJel; JL.dariJel = 0; layar(j ? 'jelajah' : 'menu'); }; $('kX').querySelector('.pj').textContent = JL.dariJel ? ' Jelajah' : ' Menu'; $('kO').onclick = function () { layar('cap'); }; $('jepret').onclick = function () { if (S.kamMode === 'video') videoTombol(); else jepret(); }; var iv = document.createElement('button'); iv.id = 'kIvl'; iv.onclick = ivlPanel; d.appendChild(iv); S.ivlOto = false; S._ivlB = null; ivlTulis(); clearInterval(S._gpsTik); S._gpsTik = setInterval(function () { if (S.mode !== 'kamera') return clearInterval(S._gpsTik); tandaGps(); }, 2000); S.kamMode = 'foto'; [].slice.call(d.querySelectorAll('#kMode button')).forEach(function (b) { b.onclick = function () { modeKamera(b.getAttribute('data-m')); }; }); $('kamGal').onclick = function () { layar('antre'); };
+  $('kX').onclick = function () { var j = JL.dariJel; JL.dariJel = 0; layar(j ? 'jelajah' : 'menu'); }; $('kX').querySelector('.pj').textContent = JL.dariJel ? ' Jelajah' : ' Menu'; $('kO').onclick = function () { layar('cap'); }; $('jepret').onclick = function () { if (S.kamMode === 'video') videoTombol(); else jepret(); }; var iv = document.createElement('button'); iv.id = 'kIvl'; iv.onclick = ivlPanel; $('kamAtas').insertBefore(iv, $('kArah')); S.ivlOto = false; S._ivlB = null; ivlTulis(); tandaGps(); clearInterval(S._gpsTik); S._gpsTik = setInterval(function () { if (S.mode !== 'kamera') return clearInterval(S._gpsTik); tandaGps(); }, 2000); S.kamMode = 'foto'; [].slice.call(d.querySelectorAll('#kMode button')).forEach(function (b) { b.onclick = function () { modeKamera(b.getAttribute('data-m')); }; }); $('kamGal').onclick = function () { layar('antre'); };
   var rl = { auto: ' otomatis', '0': ' tegak', datar: ' mendatar', '90': ' mendatar', '270': ' mendatar' }, ur = ['auto', '0', 'datar'];
   $('kRotT').textContent = rl[S.opsi.rotMan] || rl.auto; $('kRot').onclick = function () { S.opsi.rotMan = ur[(ur.indexOf(S.opsi.rotMan) + 1) % 3]; $('kRotT').textContent = rl[S.opsi.rotMan]; simpanOpsi(); putarInfo(); toast('Orientasi foto:' + rl[S.opsi.rotMan], 1800); };
   var arahTulis = function () { var h = S.opsi.petaArah === 'hadap'; $('kArahT').innerHTML = h ? '⬆<small>Arah hadap</small>' : '🧭<small>Utara</small>'; $('kArah').setAttribute('aria-label', h ? 'Peta mengikuti arah hadap – ketuk untuk kunci utara' : 'Peta utara di atas – ketuk untuk kunci arah hadap'); $('kArah').classList.toggle('on', h); };
@@ -413,13 +415,13 @@ function izinAmbil() { var g = statusGps();
   if (g.w === 'merah') return confirm(g.t + '\n\nLokasi/STA berisiko TIDAK AKURAT. Tunggu sampai indikator hijau.\nTetap ambil?');
   if (g.w === 'kuning') toast('⚠ Akurasi belum optimal – lokasi bisa selisih beberapa meter.', 3000);
   return true; }
-function tandaGps() { var e = $('kGps'); if (!e) return; var g = statusGps(); e.textContent = g.p; e.title = g.t; e.className = 'g-' + g.w; }
+function tandaGps() { var e = $('kGps'); if (!e) return; var g = statusGps(); e.textContent = g.p; e.title = g.t; e.className = 'g-' + g.w;
+  var j = $('jepret'); if (j) { j.className = 'g-' + g.w; j.setAttribute('aria-label', 'Ambil foto – ' + g.t); } }
 /* v6.30: interval STA + jepret otomatis */
 var IVL = [1, 5, 10, 25, 50, 100];
 function ivl() { return IVL.indexOf(+S.opsi.ivl) >= 0 ? +S.opsi.ivl : 50; }
-function ivlTulis() { var b = $('kIvl'); if (!b) return; var t = '⟳ tiap ' + ivl() + ' m · Otomatis ' + (S.ivlOto ? 'NYALA' : 'mati'), o = S.kini;
-  if (S._fotoLok && o && o.lat) { var dy = (o.lat - S._fotoLok[0]) * 111320, dx = (o.lon - S._fotoLok[1]) * 111320 * Math.cos(o.lat * Math.PI / 180); t += ' · +' + Math.round(Math.hypot(dx, dy)) + ' m dari foto terakhir'; }
-  b.textContent = t; b.classList.toggle('on', !!S.ivlOto); }
+function ivlTulis() { var b = $('kIvl'); if (!b) return; var t = 'Interval ' + ivl() + ' m, jepret otomatis ' + (S.ivlOto ? 'nyala' : 'mati');   /* v6.31: angka saja; hijau = otomatis nyala */
+  b.textContent = ivl(); b.title = t; b.setAttribute('aria-label', t); b.classList.toggle('on', !!S.ivlOto); }
 function ivlPanel() { var p = $('kIvlP'); if (p) return p.remove(); p = document.createElement('div'); p.id = 'kIvlP';
   p.innerHTML = '<b>Foto per berapa meter?</b><div>' + IVL.map(function (n) { return '<button data-n="' + n + '"' + (n === ivl() ? ' class="on"' : '') + '>' + n + ' m</button>'; }).join('') + '</div><button id="kIvlO">Jepret otomatis: ' + (S.ivlOto ? 'NYALA' : 'mati') + '</button><small>Akurasi GPS HP sekitar ±5 m: interval di bawah 25 m bisa meleset atau terlewat.</small>';
   $('kam').appendChild(p);
@@ -924,7 +926,7 @@ function kompasU(h) { var b = $('jPutar'); if (!b) return; b.firstChild.style.tr
 function blok(j, isi) { return isi ? '<div class="bh">' + j + '</div>' + isi : ''; }
 function jelTulis(o) {
   $('jS').textContent = 'STA ' + fmtSta(o.sta);
-  $('jR').innerHTML = esc(o.rid + ' ' + o.ruas) + (o.ppk ? ' <span class="pp">· ' + esc(o.ppk) + '</span>' : '');
+  $('jR').innerHTML = esc(o.ruas || o.rid) + (o.ppk ? ' <span class="pp">· ' + esc(o.ppk) + '</span>' : '');
   $('jI').innerHTML = '<div>Jarak ke as ' + Math.round(o.d) + ' m</div>' + (o.arah ? '<div>Arah: ' + (o.naik === true ? 'searah STA naik' : o.naik === false ? 'searah STA turun' : esc(o.arah)) + (o.sumberArah ? ' <span class="mu">(' + o.sumberArah + ')</span>' : '') + '</div>' : '');
   $('jK').innerHTML = '<span style="color:' + iriWarna(o.iri) + '">Kondisi ' + (S.data.kond ? 'IRI ' + esc(S.data.kond.per) : 'IRI') + ': ' + (o.iri != null ? o.iri.toFixed(1).replace('.', ',') + ' (' + iriKelas(o.iri) + ')' : 'tanpa data') + '</span>';
   $('jT').innerHTML = blok('Penanganan', (o.prog ? '<div>' + esc(o.prog.th) + ': ' + esc(o.prog.t) + '</div>' : '') + (o.prop ? '<div>' + esc(o.prop.th) + ' ren.: ' + esc(o.prop.t) + '</div>' : ''));
@@ -936,7 +938,7 @@ function jelTulis(o) {
 /* v4.76 J14: blok IJD di panel Jelajah; bila di luar ruas nasional, STA IJD menjadi STA utama */
 function ijdTulis(o) { var e = $('jIjd'); if (!e) return; var x = o && o.ijd; if (!x) { e.innerHTML = ''; return; }
   var paket = (S.data.paket || []).filter(function (k) { return x.pk.indexOf(k.k) >= 0; });
-  e.innerHTML = blok('Jalan daerah (IJD)', '<div><b>' + esc(x.sub) + '</b> · STA ' + fmtSta(x.sta) + (x.perk ? ' <span class="mu">(perkiraan dari garis KMZ)</span>' : '') + '</div><div>' + (x.kab ? esc(x.kab) + ' · ' : '') + Math.round(x.d) + ' m dari as · panjang ' + jarakTeks(x.len) + '</div>' + (paket.length ? paket.map(function (k) { return '<div>▦ <b>' + esc(k.k) + '</b> ' + esc(pendek(k.n, 40)) + (k.fis != null ? ' · fisik ' + (+k.fis).toFixed(1) + '%' : '') + '</div>'; }).join('') : x.pk.length ? '<div>Paket ' + esc(x.pk.join(', ')) + '</div>' : ''));
+  e.innerHTML = blok('Jalan daerah (IJD)', '<div><b>' + esc(x.sub) + '</b> · STA ' + fmtSta(x.sta) + (x.perk ? ' <span class="mu">(perkiraan dari garis KMZ)</span>' : '') + '</div><div>' + (x.kab ? esc(x.kab) + ' · ' : '') + (x.d > 15 ? jarakTeks(x.d) + ' dari as · ' : '') + 'panjang ' + jarakTeks(x.len) + '</div>' + (paket.length ? paket.map(function (k) { return '<div>▦ <b>' + esc(k.k) + '</b> ' + esc(pendek(k.n, 40)) + (k.fis != null ? ' · fisik ' + (+k.fis).toFixed(1) + '%' : '') + '</div>'; }).join('') : x.pk.length ? '<div>Paket ' + esc(x.pk.join(', ')) + '</div>' : ''));
   if (!o.dekat || x.d + 5 < (o.d == null ? 1e9 : o.d)) { $('jS').textContent = 'STA ' + fmtSta(x.sta) + (x.perk ? ' (perk.)' : ''); $('jR').innerHTML = '<span style="color:#C4B5FD">IJD ' + esc(x.sub) + '</span>'; } }
 /* ---------- v6.18: mode Video – rekaman berstempel (maks. 60 dtk; unggah ke SASANDO hanya ≤ 30 dtk) */
 var VID_MAKS = 60, VID_UNGGAH = 30;

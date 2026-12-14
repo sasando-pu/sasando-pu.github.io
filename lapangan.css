@@ -158,10 +158,13 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 /* v6.30 */
 #kam,#pvv,#pv{overflow:hidden;max-width:100vw}#pvv,#pvv *,#pv,#pv *{touch-action:none}
 #kGps.g-hijau,#kGps.g-kuning,#kGps.g-merah{padding:2px 8px;border-radius:10px;font-weight:bold}#kGps.g-hijau{background:#15803d}#kGps.g-kuning{background:#F2C14E;color:#111}#kGps.g-merah{background:#b91c1c}
-#kIvl{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(200px + env(safe-area-inset-bottom));z-index:5;border:0;border-radius:16px;padding:7px 12px;background:#000a;color:#fff;font-size:13px;white-space:nowrap}
-#kIvl.on{background:#F2C14E;color:#111;font-weight:bold}
-#kIvlP{position:absolute;left:10px;right:10px;bottom:calc(240px + env(safe-area-inset-bottom));max-width:360px;margin:auto;z-index:8;background:#fff;color:#111;border-radius:12px;padding:12px;font-size:14px}
+#kIvlP{position:absolute;left:10px;right:10px;top:calc(60px + env(safe-area-inset-top));height:max-content;max-width:360px;margin:0 auto;z-index:8;background:#fff;color:#111;border-radius:12px;padding:12px;font-size:14px}
 #kIvlP div{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#kIvlP button{padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#111}#kIvlP button.on{background:#14274A;color:#fff}#kIvlP small{display:block;margin-top:8px;color:#6b7280}
-#kam.rek #kIvl{display:none}
-@media (orientation:landscape) and (max-height:560px){#kIvl{left:12px;transform:none;bottom:calc(62px + env(safe-area-inset-bottom))}#kIvlP{bottom:10px}}
 #kGps.g-hijau,#kGps.g-kuning,#kGps.g-merah{white-space:nowrap;font-size:12px;padding:2px 6px}
+/* v6.31 – tombol interval di samping kompas; shutter mengikuti indikator GPS */
+#kamAtas #kIvl{min-width:40px;min-height:36px;font-weight:bold;font-size:15px;padding:6px 8px}
+#kamAtas #kIvl.on{background:#16a34a;border-color:#86efac}
+#jepret{position:relative}
+#kam:not(.mVideo) #jepret.g-hijau{background:#16a34a}
+#kam:not(.mVideo) #jepret.g-kuning,#kam:not(.mVideo) #jepret.g-merah{background:#F2C14E}
+#kam:not(.mVideo) #jepret.g-merah::after{content:'';position:absolute;inset:0;margin:auto;width:36px;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 23 21H1z' fill='%23b91c1c'/%3E%3Cpath d='M11 9h2v6h-2zM11 16.5h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat}
