@@ -596,7 +596,7 @@ function petaDasar(c, x, y, s, lat, lon, R) {
 function titikJalan(o) { var P = xy(o.lat, o.lon), C = S._tj; if (C && C.idx === S.idx && Math.hypot(P[0] - C.p[0], P[1] - C.p[1]) < 2) return C;
   var best = 9e18, q = null; S.idx.seg.forEach(function (g) { var ax = g.a[0], ay = g.a[1], dx = g.b[0] - ax, dy = g.b[1] - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((P[0] - ax) * dx + (P[1] - ay) * dy) / L)) : 0, ex = ax + t * dx - P[0], ey = ay + t * dy - P[1], d = ex * ex + ey * ey; if (d < best) { best = d; q = [ex, ey]; } });
   return S._tj = { idx: S.idx, p: P, v: q }; }
-function panahJalan(c, cx, cy, s, rt, o, putar) { if (!S.idx) return; var v = titikJalan(o).v; if (!v) return; var d = Math.hypot(v[0], v[1]); if (d < 3) return;
+function panahJalan(c, cx, cy, s, rt, o, putar) { if (!S.idx) return; var v = titikJalan(o).v; if (!v) return; var d = Math.hypot(v[0], v[1]); if (d <= 10) return;
   var p = Math.min(s * 0.42, Math.max(s * 0.24, d * s / 600)), h = Math.max(5, s / 18);
   c.save(); c.translate(cx, cy); c.rotate(Math.atan2(v[0], v[1]) + putar); c.lineCap = 'round'; c.lineJoin = 'round';
   [['#fff', Math.max(3, s / 55)], ['#EA580C', Math.max(1.5, s / 110)]].forEach(function (w) { c.strokeStyle = w[0]; c.lineWidth = w[1]; c.beginPath(); c.moveTo(0, -rt); c.lineTo(0, -p); c.moveTo(-h * 0.5, -p + h * 0.8); c.lineTo(0, -p); c.lineTo(h * 0.5, -p + h * 0.8); c.stroke(); });
@@ -613,7 +613,7 @@ function petaMini(c, x, y, s, o) { c.save(); c.fillStyle = '#F3F4F6'; kotak(c, x
   c.restore();
   if (o.lat) { var rt = Math.max(5, s / 20);
     panahJalan(c, cx, cy, s, rt, o, putar);
-    if (hd != null) { c.save(); c.translate(cx, cy); c.rotate(ikutHP ? 0 : hd * Math.PI / 180);   /* kerucut & panah arah hadap menempel di titik posisi */
+    if (hd != null && !S.tanpaKompas) { c.save(); c.translate(cx, cy); c.rotate(ikutHP ? 0 : hd * Math.PI / 180);   /* kerucut & panah arah hadap menempel di titik posisi */
       c.fillStyle = 'rgba(37,99,235,0.28)'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, s * 0.3, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55); c.closePath(); c.fill();
       c.fillStyle = '#1D4ED8'; c.strokeStyle = '#fff'; c.lineWidth = Math.max(1, s / 110); c.beginPath(); c.moveTo(0, -rt - s / 8); c.lineTo(-rt * 0.9, -rt * 0.55); c.lineTo(rt * 0.9, -rt * 0.55); c.closePath(); c.stroke(); c.fill(); c.restore(); }
     c.fillStyle = '#DC2626'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, rt, 0, 7); c.fill(); c.stroke(); }
