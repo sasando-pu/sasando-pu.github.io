@@ -168,3 +168,27 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 #kam:not(.mVideo) #jepret.g-hijau{background:#16a34a}
 #kam:not(.mVideo) #jepret.g-kuning,#kam:not(.mVideo) #jepret.g-merah{background:#F2C14E}
 #kam:not(.mVideo) #jepret.g-merah::after{content:'';position:absolute;inset:0;margin:auto;width:36px;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 23 21H1z' fill='%23b91c1c'/%3E%3Cpath d='M11 9h2v6h-2zM11 16.5h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat}
+/* v6.32 – bilah zoom & mode di area gelap bawah (tidak menutupi viewfinder/cap); tombol balik kamera; pengingat akun; kunci orientasi label Mode Jelajah */
+#kBar{position:absolute;left:10px;right:10px;bottom:calc(98px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;z-index:5;pointer-events:none}
+#kBar>*{pointer-events:auto}
+#kBar #kZoom{position:static;left:auto;bottom:auto;transform:none;display:flex;gap:3px;background:#111827d9;border:1px solid #ffffff26;border-radius:18px;padding:2px}
+#kBar #kZoom:empty{display:none}
+#kBar #kZoom button{min-width:30px;height:30px;padding:0 5px;border:0;border-radius:15px;background:none;color:#fff;font:600 11.5px system-ui}
+#kBar #kZoom button.on{background:#fff;color:#111}
+#kBar #kMode{position:static;left:auto;bottom:auto;transform:none;display:flex;gap:2px;background:#111827d9;border:1px solid #ffffff26;border-radius:18px;padding:2px}
+#kBar #kMode button{padding:5px 12px;border-radius:15px;font-size:12px}
+#kam.rek #kBar #kMode{display:none}
+#kam.rek #kBar{bottom:calc(98px + env(safe-area-inset-bottom))}
+@media (orientation:landscape) and (max-height:560px){#kBar{left:12px;right:auto;bottom:calc(10px + env(safe-area-inset-bottom));justify-content:flex-start}}
+#kamAtas #kBalik.on{background:#2563EBcc;border-color:#93C5FD}
+#kIngat{position:absolute;left:10px;right:10px;top:calc(126px + env(safe-area-inset-top));z-index:6;display:flex;align-items:center;gap:8px;background:#FFFBEBf2;color:#78350F;border:1.5px solid #F59E0B;border-radius:10px;padding:8px 10px;box-shadow:0 3px 10px #0005;font-size:12px}
+#kIngat .kiT{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25}
+#kIngat .kiT b{font-size:12.5px;color:#92400E}
+#kIngat #kIngatA{background:#14274A;color:#fff;border:0;border-radius:7px;padding:7px 10px;font:bold 12px Arial;white-space:nowrap}
+#kIngat #kIngatX{background:none;border:0;color:#78350F;font-size:16px;padding:4px 6px;line-height:1}
+#kam.rek #kIngat{display:none}
+.ikIn{display:inline-flex;align-items:center;position:relative;width:18px;height:18px}
+#jelPeta.putar .ikIn{transform:rotate(var(--jr,0deg));transform-origin:9px 9px;transition:transform .35s linear}
+#jelPeta.putar .ikT .ikIn{width:26px;height:26px;justify-content:center;transform-origin:13px 13px}
+#jelPeta.putar .leaflet-popup-content-wrapper{transform:rotate(var(--jr,0deg));transform-origin:center bottom;transition:transform .35s linear}
+#jelPeta.putar .leaflet-popup-tip-container{display:none}
