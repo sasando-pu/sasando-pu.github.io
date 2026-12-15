@@ -36,7 +36,7 @@ input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-ra
 #jelPanel .sta{font-size:34px;font-weight:bold;line-height:1.1}#jelPanel .ru{color:#F2C14E;font-weight:bold;font-size:14px}#jelPanel .ab{color:#7DD3FC}#jelPanel .lsr{color:#FCA5A5}#jelPanel .pk{color:#A7F3D0}
 #jelPanel .bar{display:flex;gap:6px;align-items:center;justify-content:space-between}#jelPanel button{background:#ffffff1f;color:#fff;border:1px solid #fff5;border-radius:6px;padding:6px 9px;font-size:12.5px}
 #jelPeta{flex:1;min-height:0;position:relative;overflow:hidden}#jelMap{position:absolute;inset:0}
-#jelPeta.putar #jelMap{inset:auto;transition:transform .6s}
+#jelPeta.putar #jelMap{inset:auto;transition:transform .16s linear;will-change:transform}
 .posA{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:26px solid #DC2626;filter:drop-shadow(0 0 2px #fff)}
 .leg{position:absolute;left:8px;bottom:8px;z-index:500;background:#fffe;border-radius:6px;padding:5px 7px;font-size:11px;line-height:1.5}.leg i{display:inline-block;width:14px;height:4px;margin-right:4px;vertical-align:middle}
 .antre li{margin:4px 0}
@@ -242,3 +242,20 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 .jCariItem{text-align:left;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;color:#0f172a;display:flex;flex-direction:column;gap:2px}
 .jCariItem small{color:#64748b;font-size:11.5px}
 .posFov{position:absolute;left:-32px;top:-32px;width:100px;height:100px;border-radius:50%;pointer-events:none;z-index:0;background:conic-gradient(from -32deg at 50% 50%,rgba(37,99,235,.28) 0deg,rgba(37,99,235,.16) 32deg,rgba(37,99,235,.28) 64deg,transparent 64.5deg);-webkit-mask-image:radial-gradient(circle,rgba(0,0,0,.85) 14%,rgba(0,0,0,.35) 55%,transparent 72%);mask-image:radial-gradient(circle,rgba(0,0,0,.85) 14%,rgba(0,0,0,.35) 55%,transparent 72%);transform-origin:50% 50%}
+/* ---------- v6.40: Konsistensi Tema SASANDO Lapangan (Navy #14274A + Emas #F2C14E seragam dgn sub-menu Kamera) */
+#jel{background:#14274A}
+#jelPanel{background:rgba(20,39,74,.90);border:1px solid rgba(242,193,78,.32);border-bottom:2px solid #F2C14E;border-radius:14px}
+#jelPanel .bar button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;font-weight:600}
+#jelPanel .bar button#jKembali{background:#F2C14E;color:#14274A;border-color:#F2C14E;font-weight:700}
+#jelSheet{background:rgba(20,39,74,.92);border:1px solid rgba(242,193,78,.28);border-radius:14px}
+#jelSheet .jSheetBar{color:#F8FAFC}
+#jelSheet .jGrip{background:#F2C14E}
+#jelCtrl .jBtn{background:rgba(255,255,255,.95);color:#14274A;border:1.5px solid rgba(20,39,74,.18)}
+#jelCtrl .jBtn.on{background:#1F3864;color:#F2C14E;border-color:#F2C14E}
+#jelCtrl .kU.jBtn.on{background:#fff;color:#14274A;border:2px solid #F2C14E;box-shadow:0 0 0 2px rgba(20,39,74,.25)}
+#kamAtas{background:linear-gradient(rgba(20,39,74,.92),rgba(20,39,74,.55) 75%,rgba(20,39,74,0));border-bottom:2px solid rgba(242,193,78,.55)}
+#kamAtas button{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);border-radius:8px;font-weight:600}
+#kamAtas button#kKembali{background:#F2C14E;color:#14274A;border-color:#F2C14E;font-weight:700}
+#kamInfo{background:rgba(20,39,74,.84)!important;border:1px solid rgba(242,193,78,.32);border-radius:12px}
+#kBar #kZoom,#kBar #kMode{background:rgba(20,39,74,.88);border:1px solid rgba(242,193,78,.32)}
+#kBar #kZoom button.on,#kBar #kMode button.on{background:#F2C14E;color:#14274A}
