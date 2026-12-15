@@ -161,7 +161,17 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 #kIvlP{position:absolute;left:10px;right:10px;top:calc(60px + env(safe-area-inset-top));height:max-content;max-width:360px;margin:0 auto;z-index:8;background:#fff;color:#111;border-radius:12px;padding:12px;font-size:14px}
 #kIvlP div{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#kIvlP button{padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#111}#kIvlP button.on{background:#14274A;color:#fff}#kIvlP small{display:block;margin-top:8px;color:#6b7280}
 #kGps.g-hijau,#kGps.g-kuning,#kGps.g-merah{white-space:nowrap;font-size:12px;padding:2px 6px}
-/* v6.31 – tombol interval di samping kompas; shutter mengikuti indikator GPS */
+/* v6.37 – swap peta fullscreen di kamera + Jelajah modern & konsisten lintas HP */
+#kamPeta{position:absolute;inset:0;z-index:2}
+#kam.swap #kv,#kam.swap #kOv{position:fixed;top:calc(56px + env(safe-area-inset-top));right:12px;width:116px;height:156px;border-radius:14px;border:2px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:18;object-fit:cover;cursor:pointer}
+#kam.swap #kamInfo{display:none}
+#jelPanel .bar{flex-wrap:nowrap}
+#jelPanel .bar button{white-space:nowrap;flex-shrink:0;border-radius:10px;padding:6px 10px;font-size:12px}
+#jelPanel #jG{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#cbd5e1}
+#jelLeg{font-size:10.5px;line-height:1.35;border-radius:10px;padding:6px 8px;backdrop-filter:blur(6px)}
+#jelLeg span,#jelLeg b{white-space:nowrap}
+.ikU{background:transparent;border:none}
+.ikUt{width:16px;height:16px;border-radius:50%;background:#DC2626;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);margin:4px}
 #kamAtas #kIvl{min-width:40px;min-height:36px;font-weight:bold;font-size:15px;padding:6px 8px}
 #kamAtas #kIvl.on{background:#16a34a;border-color:#86efac}
 #jepret{position:relative}
