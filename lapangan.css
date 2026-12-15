@@ -172,6 +172,9 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 #jelLeg span,#jelLeg b{white-space:nowrap}
 .ikU{background:transparent;border:none}
 .ikUt{width:16px;height:16px;border-radius:50%;background:#DC2626;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);margin:4px}
+.posU{position:relative;width:36px;height:36px}
+.posR{position:absolute;left:11px;top:11px;width:14px;height:14px;border-radius:50%;background:#DC2626;border:2.5px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5);z-index:2}
+.posB{position:absolute;left:10px;top:0;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:16px solid rgba(37,99,235,.88);transform-origin:8px 18px;z-index:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 #kamAtas #kIvl{min-width:40px;min-height:36px;font-weight:bold;font-size:15px;padding:6px 8px}
 #kamAtas #kIvl.on{background:#16a34a;border-color:#86efac}
 #jepret{position:relative}
