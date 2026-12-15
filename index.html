@@ -107,9 +107,20 @@
       } catch (er4) { }
       return;
     }
+    if (e.data.sasandoKeluar) { keluarIzin = true; try { history.go(-2); } catch (er5) { } return; }
     if (e.data.sasando === 'lapangan') { var t = String(e.data.t || '').replace(/[^a-f0-9]/gi, ''), m = /^(kamera|jelajah)$/.test(e.data.m || '') ? e.data.m : '';
       var tj = String(e.data.tj || '').slice(0, 140);   /* v4.76 J12 */
       location.href = 'lapangan.html' + (t || m ? '#' + (t ? 't=' + t : '') + (m ? (t ? '&' : '') + 'm=' + m : '') + (tj ? '&tj=' + encodeURIComponent(tj) : '') : ''); }
+  });
+  /* v6.41: tombol Back Android (3-tombol navigasi, mis. Samsung A06) diteruskan ke SASANDO agar tidak langsung menutup PWA */
+  var keluarIzin = false;
+  try { history.replaceState({ sasRoot: 1 }, ''); history.pushState({ sasGuard: 1 }, ''); } catch (er) { }
+  window.addEventListener('popstate', function () {
+    if (keluarIzin) return;
+    if (SUMBER.length) {
+      try { history.pushState({ sasGuard: 1 }, ''); } catch (er) { }
+      SUMBER.forEach(function (w) { try { w.postMessage({ sasandoBack: 1 }, '*'); } catch (er) { } });
+    }
   });
   /* v6.6 E: ikon baru – iPhone/iPad perlu menambah ulang ke Layar Utama (sekali tampil) */
   try { var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), sa = window.navigator.standalone === true;

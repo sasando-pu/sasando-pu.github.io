@@ -1208,5 +1208,23 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   if (S.t && LS.getItem('lapKunci')) lMasuk();
   else if (S.t && simpan && !simpan.wajib && !q.t) { S.prof = simpan; $('hdrU').textContent = simpan.nama || ''; var lm = ''; try { lm = sessionStorage.getItem('lapMode') || ''; } catch (e) { } AWAL = AWAL || (/^(kamera|jelajah|menu)$/.test(lm) ? lm : 'kamera'); lanjutAwal(); muatProfil(true); }   /* v6.40: pulihkan mode terakhir bila reload */
   else if (S.t) muatProfil(); else lMasuk();
+  /* v6.41: tombol Back Android (3-tombol navigasi, mis. Samsung A06) tidak langsung menutup SASANDO Lapangan */
+  var lapKeluarIzin = false, lapBackT = 0;
+  try { history.replaceState({ lapRoot: 1 }, ''); history.pushState({ lapGuard: 1 }, ''); } catch (e) { }
+  window.addEventListener('popstate', function () {
+    if (lapKeluarIzin) return;
+    var rePush = function () { try { history.pushState({ lapGuard: 1 }, ''); } catch (e) { } };
+    var c = $('jCariDlg'); if (c) { c.remove(); rePush(); return; }
+    var tj = $('tj'); if (tj) { tj.remove(); rePush(); return; }
+    var pop = ['jLeg', 'jLapPop', 'kIvlPop'].map(function (id) { return $(id); }).filter(function (el) { return el && (el.classList.contains('on') || el.style.display === 'block' || el.style.display === 'flex'); })[0];
+    if (pop) { pop.classList.remove('on'); pop.style.display = 'none'; rePush(); return; }
+    var pvv = $('pvv'); if (pvv) { var vt = $('vTutup'); if (vt) vt.click(); else pvv.remove(); rePush(); return; }
+    var pv = $('pv'); if (pv) { var pt = $('pvTutup') || pv.querySelector('button'); if (pt) pt.click(); else pv.remove(); rePush(); return; }
+    if ($('jel')) { tutupJelajah(); try { sessionStorage.setItem('lapMode', 'menu'); } catch (e) { } rePush(); return; }
+    if ($('kam')) { tutupKamera(); try { sessionStorage.setItem('lapMode', 'menu'); } catch (e) { } rePush(); return; }
+    var now = Date.now();
+    if (now - lapBackT < 2200) { lapKeluarIzin = true; try { history.go(-2); } catch (e) { } return; }
+    lapBackT = now; rePush(); toast('Tekan kembali sekali lagi untuk keluar', 2200);
+  });
 })();
 })();
