@@ -615,12 +615,25 @@ function petaDasar(c, x, y, s, lat, lon, R) {
   if (ada) { c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(x, y, s, s); }
   return ada;
 }
-/* v6.21: panah tipis TEGAK LURUS ke jalan nasional terdekat (dari GPS, tidak bergantung kompas) */
+/* v6.21 + v6.43: jarak > 20 m → panah tegak lurus ke jalan; jarak ≤ 20 m → panah sejajar jalan arah STA kecil → STA besar */
 function titikJalan(o) { var P = xy(o.lat, o.lon), C = S._tj; if (C && C.idx === S.idx && Math.hypot(P[0] - C.p[0], P[1] - C.p[1]) < 2) return C;
-  var best = 9e18, q = null; S.idx.seg.forEach(function (g) { var ax = g.a[0], ay = g.a[1], dx = g.b[0] - ax, dy = g.b[1] - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((P[0] - ax) * dx + (P[1] - ay) * dy) / L)) : 0, ex = ax + t * dx - P[0], ey = ay + t * dy - P[1], d = ex * ex + ey * ey; if (d < best) { best = d; q = [ex, ey]; } });
-  return S._tj = { idx: S.idx, p: P, v: q }; }
-function panahJalan(c, cx, cy, s, rt, o, putar) { if (!S.idx) return; var v = titikJalan(o).v; if (!v) return; var d = Math.hypot(v[0], v[1]); if (d <= 10) return;
-  var p = Math.min(s * 0.42, Math.max(s * 0.24, d * s / 600)), h = Math.max(5, s / 18);
+  var best = 9e18, q = null, dir = null; S.idx.seg.forEach(function (g) { var ax = g.a[0], ay = g.a[1], dx = g.b[0] - ax, dy = g.b[1] - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((P[0] - ax) * dx + (P[1] - ay) * dy) / L)) : 0, ex = ax + t * dx - P[0], ey = ay + t * dy - P[1], d = ex * ex + ey * ey; if (d < best) { best = d; q = [ex, ey]; var balik = g.sa != null && g.sb != null && g.sb < g.sa; dir = balik ? [-dx, -dy] : [dx, dy]; } });
+  return S._tj = { idx: S.idx, p: P, v: q, dir: dir }; }
+function panahJalan(c, cx, cy, s, rt, o, putar) { if (!S.idx) return; var tj = titikJalan(o), v = tj.v; if (!v) return; var d = Math.hypot(v[0], v[1]);
+  var h = Math.max(5, s / 18);
+  if (d <= 20) {
+    var dir = tj.dir; if (!dir || Math.hypot(dir[0], dir[1]) < 0.01) return;
+    var off = Math.max(rt * 1.45, s * 0.09), y1 = s * 0.16, y2 = -s * 0.24;
+    c.save(); c.translate(cx, cy); c.rotate(Math.atan2(dir[0], dir[1]) + putar); c.lineCap = 'round'; c.lineJoin = 'round';
+    [['#fff', Math.max(3.5, s / 46)], ['#16A34A', Math.max(2, s / 92)]].forEach(function (w) {
+      c.strokeStyle = w[0]; c.lineWidth = w[1]; c.beginPath();
+      c.moveTo(off, y1); c.lineTo(off, y2);
+      c.moveTo(off - h * 0.52, y2 + h * 0.82); c.lineTo(off, y2); c.lineTo(off + h * 0.52, y2 + h * 0.82);
+      c.stroke();
+    });
+    c.restore(); return;
+  }
+  var p = Math.min(s * 0.42, Math.max(s * 0.24, d * s / 600));
   c.save(); c.translate(cx, cy); c.rotate(Math.atan2(v[0], v[1]) + putar); c.lineCap = 'round'; c.lineJoin = 'round';
   [['#fff', Math.max(3, s / 55)], ['#EA580C', Math.max(1.5, s / 110)]].forEach(function (w) { c.strokeStyle = w[0]; c.lineWidth = w[1]; c.beginPath(); c.moveTo(0, -rt); c.lineTo(0, -p); c.moveTo(-h * 0.5, -p + h * 0.8); c.lineTo(0, -p); c.lineTo(h * 0.5, -p + h * 0.8); c.stroke(); });
   c.restore(); }
