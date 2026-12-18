@@ -69,7 +69,7 @@
 <div id="atas"></div>
 <div id="muat"><img src="icon-192-v3.png" alt=""><b>SASANDO</b><span class="id3"><span>Sistem Analisis &amp; Sandingan Data Operasional</span><span>Satker Pelaksanaan Jalan Nasional</span><span>Wilayah II Provinsi NTT</span></span><small id="st">Memuat…</small><small id="ios" style="display:none;max-width:300px;color:#F2C14E"></small><a id="lgs" href="#" target="_blank" rel="noopener">Buka langsung di browser</a><div id="offSlow" style="display:none;width:min(280px,84vw)"><button class="ob2" id="btnOffSlow" type="button">📴 Buka Mode Offline Sekarang</button></div><div id="off" style="display:none;flex-direction:column;gap:8px;width:min(290px,86vw)"><span>📴 Tidak ada sinyal – SASANDO utama perlu internet.<br>Akses offline tersedia:</span><button class="ob" id="btnOffUtama" type="button">🏠 Beranda &amp; Paket (Offline)</button><a class="ob" href="lapangan.html#m=kamera">📷 Kamera STA</a><a class="ob" href="lapangan.html#m=jelajah">🧭 Mode Jelajah</a></div></div>
 <div id="offApp">
-  <div class="oaTop"><b>SASANDO</b><span class="oaTag" id="oaTag">📴 Offline</span><select id="oaPpk"></select><button class="oaBtn" id="oaOnlineBtn" type="button">↻ Online</button></div>
+  <div class="oaTop"><b>SASANDO</b><span class="oaTag" id="oaTag">📴 Offline</span><select id="oaTa" style="margin-left:auto;display:none" aria-label="Pilih TA Offline"></select><select id="oaPpk" style="margin-left:4px"></select><button class="oaBtn" id="oaOnlineBtn" type="button">↻ Online</button></div>
   <div class="oaBar" id="oaBar"><span id="oaInfo">Mode Offline</span></div>
   <div class="oaMain" id="oaMain"></div>
   <div class="oaNav" id="oaNav">
@@ -121,7 +121,7 @@
     if (!dariIframe) return;
     if (e.data.sasandoPing) { if (SUMBER.indexOf(e.source) < 0) SUMBER.push(e.source); var pwaTok = ''; try { pwaTok = localStorage.getItem('sasando_pwa_tok') || ''; } catch (er) { } try { var minta = false; try { minta = !!sessionStorage.getItem('lapAuto'); } catch (er) { } e.source.postMessage({ sasandoPong: 1, aman: inset(), tinggi: window.innerHeight, notifPerm: notifPerm_(), tok: pwaTok, mintaLapTok: minta, terpasang: window.navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) }, '*'); } catch (er) { } return; }
     if (e.data.sasandoSimpanTok) { try { localStorage.setItem('sasando_pwa_tok', String(e.data.sasandoSimpanTok || '')); } catch (er) { } return; }
-    if (e.data.sasandoOffSnap) { try { localStorage.setItem('sasando_off_snap', JSON.stringify(e.data.sasandoOffSnap)); } catch (er) { } return; }
+    if (e.data.sasandoOffSnap) { try { var snIn = e.data.sasandoOffSnap, taIn = String(snIn.ta || '2026'); localStorage.setItem('sasando_off_snap_' + taIn, JSON.stringify(snIn)); localStorage.setItem('sasando_off_ta_aktif', taIn); var tas = []; try { tas = JSON.parse(localStorage.getItem('sasando_off_tas') || '[]'); } catch (eT) { } if (tas.indexOf(taIn) < 0) { tas.push(taIn); tas.sort().reverse(); localStorage.setItem('sasando_off_tas', JSON.stringify(tas)); } if (!snIn.defTa || String(snIn.defTa) === taIn) localStorage.setItem('sasando_off_snap', JSON.stringify(snIn)); } catch (er) { } return; }
     if (e.data.sasandoLapTok) { var lt = String(e.data.sasandoLapTok || '').replace(/[^a-f0-9]/gi, ''); if (lt.length >= 32) { try { localStorage.setItem('lapTok', lt); } catch (er) { }   /* v6.6 B1: token Lapangan akun yang login */
         var am = ''; try { am = sessionStorage.getItem('lapAuto') || ''; sessionStorage.removeItem('lapAuto'); } catch (er) { } if (am) location.href = 'lapangan.html#t=' + lt + (/^(kamera|jelajah)$/.test(am) ? '&m=' + am : ''); } return; }
     if (e.data.sasandoHapusTok) { try { localStorage.removeItem('sasando_pwa_tok'); } catch (er) { } return; }
@@ -171,9 +171,20 @@
       bn.innerHTML = '<b>Ikon SASANDO diperbarui.</b> Di iPhone/iPad ikon Layar Utama tidak berubah sendiri: tekan lama ikon → Hapus Aplikasi, lalu buka sasando-pu.github.io di Safari → Bagikan → Tambah ke Layar Utama. Login & data tidak hilang. <a href="#" style="color:#F2C14E;font-weight:bold;margin-left:6px">Mengerti</a>';
       bn.querySelector('a').onclick = function (ev) { ev.preventDefault(); try { localStorage.setItem('sasIkonV2', '1'); } catch (er) { } bn.remove(); }; document.body.appendChild(bn); } } catch (er) { }
   lg.style.display = 'inline';
-  /* v6.43: Mode Offline SASANDO Utama (Beranda, Paket, Peringatan, Kamera & Jelajah offline; menu lain → notifikasi offline) */
-  var oaAktif = false, oaView = 'beranda', oaPpk = 'Semua PPK', oaQ = '', oaToastT = null;
-  function getOffSnap() { try { return JSON.parse(localStorage.getItem('sasando_off_snap') || 'null'); } catch (e) { return null; } }
+  /* v6.43 / v6.45: Mode Offline SASANDO Utama terisolasi per TA (2026 ⇄ 2027) */
+  var oaAktif = false, oaView = 'beranda', oaPpk = 'Semua PPK', oaQ = '', oaToastT = null, oaTa = '';
+  function getOffTas() { try { var L = JSON.parse(localStorage.getItem('sasando_off_tas') || '[]'); if (Array.isArray(L) && L.length) return L; } catch (e) { } return []; }
+  function getOffSnap() {
+    try {
+      var tas = getOffTas();
+      if (!oaTa) oaTa = localStorage.getItem('sasando_off_ta_aktif') || (tas[0] || '');
+      if (oaTa) {
+        var sTa = localStorage.getItem('sasando_off_snap_' + oaTa);
+        if (sTa) return JSON.parse(sTa);
+      }
+      return JSON.parse(localStorage.getItem('sasando_off_snap') || 'null');
+    } catch (e) { return null; }
+  }
   function escO(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmM(v) { return v == null ? '–' : 'Rp ' + (Number(v) / 1e9).toFixed(2).replace('.', ',') + ' M'; }
   function fmP(v) { return v == null ? '–' : Number(v).toFixed(2).replace('.', ',') + '%'; }
@@ -182,12 +193,21 @@
     var sn = getOffSnap(), on = navigator.onLine, tag = document.getElementById('oaTag'), bar = document.getElementById('oaBar'), inf = document.getElementById('oaInfo');
     if (tag) { tag.textContent = on ? '🟢 Koneksi Ada' : '📴 Offline'; tag.className = 'oaTag' + (on ? ' on' : ''); }
     if (bar) bar.className = 'oaBar' + (on ? ' on' : '');
-    if (inf) inf.innerHTML = on ? '🟢 Koneksi internet kembali tersedia — ketuk <b>↻ Online</b> untuk masuk SASANDO penuh.' : ('📴 Mode Offline · Data tersimpan: <b>' + escO((sn && sn.tgl) || 'belum ada') + '</b>');
+    var lblTa = sn && sn.ta ? ('TA ' + escO(sn.ta) + (sn.faseTa === 'persiapan' ? ' · Persiapan' : '') + ' · ') : '';
+    if (inf) inf.innerHTML = on ? '🟢 Koneksi internet kembali tersedia — ketuk <b>↻ Online</b> untuk masuk SASANDO penuh.' : ('📴 Mode Offline · <b>' + lblTa + '</b>Data tersimpan: <b>' + escO((sn && sn.tgl) || 'belum ada') + '</b>');
   }
   function renderOff() {
     setOaBar();
-    var sn = getOffSnap(), main = document.getElementById('oaMain'), sel = document.getElementById('oaPpk');
+    var sn = getOffSnap(), main = document.getElementById('oaMain'), sel = document.getElementById('oaPpk'), selTa = document.getElementById('oaTa');
     if (!main) return;
+    var tas = getOffTas();
+    if (selTa) {
+      if (tas.length > 1) {
+        selTa.style.display = '';
+        selTa.innerHTML = tas.map(function (t) { return '<option value="' + escO(t) + '"' + (String(t) === String((sn && sn.ta) || oaTa) ? ' selected' : '') + '>TA ' + escO(t) + '</option>'; }).join('');
+        selTa.onchange = function () { oaTa = selTa.value; oaPpk = 'Semua PPK'; if (sel) sel.dataset.init = ''; renderOff(); };
+      } else { selTa.style.display = 'none'; }
+    }
     document.querySelectorAll('#oaNav button[data-v]').forEach(function (b) { b.classList.toggle('on', b.dataset.v === oaView); });
     if (!sn || !sn.paket) {
       main.innerHTML = '<div class="oaCard"><b>Belum ada data offline tersimpan</b><p style="margin:6px 0;color:#64748B">Buka SASANDO Utama sekali saat online &amp; login agar data Beranda, Paket, dan Peringatan tersimpan otomatis di perangkat ini.</p><p style="margin:6px 0">Anda tetap dapat memakai <b>📷 Kamera</b> dan <b>🧭 Jelajah</b> melalui tombol di bawah.</p></div>';
