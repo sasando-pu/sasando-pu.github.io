@@ -1144,19 +1144,21 @@ function blok(j, isi) { return isi ? '<div class="bh">' + j + '</div>' + isi : '
 function jelTulis(o) {
   $('jS').textContent = 'STA ' + fmtSta(o.sta);
   $('jR').innerHTML = esc(o.ruas || o.rid) + (o.ppk ? ' <span class="pp">· ' + esc(o.ppk) + '</span>' : '');
-  var dAset = '';
+  var dAset = '', bestL = null, bestP = null;
   try {
     if (S.idx && o.lat != null && o.lon != null) {
-      var uXY = xy(o.lat, o.lon), bestL = null, bestP = null;
+      var uXY = xy(o.lat, o.lon);
       (S.idx.lsr || []).forEach(function (t) { if (t.lat == null || t.lon == null) return; var a = xy(t.lat, t.lon), d = Math.hypot(a[0] - uXY[0], a[1] - uXY[1]); if (!bestL || d < bestL.d) bestL = { d: d, t: t }; });
-      (S.idx.posko || []).forEach(function (t) { if (t.lat == null || t.lon == null) return; var a = xy(t.lat, t.lon), d = Math.hypot(a[0] - uXY[0], a[1] - uXY[1]); if (!bestP || d < bestP.d) bestP = { d: d, t: t }; });
+      (S.idx.posko || []).forEach(function (t, idx) { if (t.lat == null || t.lon == null) return; var a = xy(t.lat, t.lon), d = Math.hypot(a[0] - uXY[0], a[1] - uXY[1]); if (!bestP || d < bestP.d) bestP = { d: d, t: t, idx: idx }; });
       var pts = [];
-      if (bestL) pts.push('⛰ Longsoran: <b>' + jarakTeks(bestL.d) + '</b>');
-      if (bestP) pts.push('🏠 Posko ' + esc(pendek(bestP.t.n || '', 18)) + ': <b>' + jarakTeks(bestP.d) + '</b>');
-      if (pts.length) dAset = '<div style="margin-top:2px;font-size:11.5px;color:#E2E8F0">' + pts.join(' · ') + '</div>';
+      if (bestL) pts.push('<button type="button" id="jNavL" style="background:rgba(255,255,255,.14);color:#FFF;border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:2px 8px;font-size:11px;cursor:pointer" title="Ketuk untuk arahkan tujuan ke Longsoran terdekat">🎯 ⛰ Longsoran: <b>' + jarakTeks(bestL.d) + '</b></button>');
+      if (bestP) pts.push('<button type="button" id="jNavP" style="background:rgba(255,255,255,.14);color:#FFF;border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:2px 8px;font-size:11px;cursor:pointer" title="Ketuk untuk arahkan tujuan ke Posko terdekat">🎯 🏠 Posko ' + esc(pendek(bestP.t.n || '', 16)) + ': <b>' + jarakTeks(bestP.d) + '</b></button>');
+      if (pts.length) dAset = '<div style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap">' + pts.join('') + '</div>';
     }
   } catch (e) { }
   $('jI').innerHTML = '<div>Jarak ke as ' + Math.round(o.d) + ' m</div>' + (o.arah ? '<div>Arah: ' + (o.naik === true ? 'searah STA naik' : o.naik === false ? 'searah STA turun' : esc(o.arah)) + (o.sumberArah ? ' <span class="mu">(' + o.sumberArah + ')</span>' : '') + '</div>' : '') + dAset;
+  if ($('jNavL') && bestL) $('jNavL').onclick = function () { var t = bestL.t; setTujuan({ j: 'l', id: t.id, n: 'Longsoran ' + (t.n ? t.n + ' · ' : '') + 'STA ' + (t.sta || (t._sta != null ? fmtSta(t._sta) : '')), lat: t.lat, lon: t.lon }); };
+  if ($('jNavP') && bestP) $('jNavP').onclick = function () { var t = bestP.t; setTujuan({ j: 'p', id: bestP.idx, n: 'Posko ' + (t.n || 'Terdekat'), lat: t.lat, lon: t.lon }); };
   $('jK').innerHTML = '<span style="color:' + iriWarna(o.iri) + '">Kondisi ' + (S.data.kond ? 'IRI ' + esc(S.data.kond.per) : 'IRI') + ': ' + (o.iri != null ? o.iri.toFixed(1).replace('.', ',') + ' (' + iriKelas(o.iri) + ')' : 'tanpa data') + '</span>';
   $('jT').innerHTML = blok('Penanganan', (o.prog ? '<div>' + esc(o.prog.th) + ': ' + esc(o.prog.t) + '</div>' : '') + (o.prop ? '<div>' + esc(o.prop.th) + ' ren.: ' + esc(o.prop.t) + '</div>' : ''));
   var jb = function (j, t) { return j ? '<div>' + t + ' ' + esc(j.n) + ' – ' + jarakTeks(Math.abs(j.sta - o.sta)) + ' (STA ' + fmtSta(j.sta) + ')</div>' : ''; };
