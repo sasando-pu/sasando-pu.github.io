@@ -303,12 +303,16 @@ function muatProfil(diam) { if (!diam) app.innerHTML = layarMuat('Memeriksa akun
     .catch(function (e) { if (/LOGIN/.test(e.message)) { LS.removeItem('lapTok'); S.t = ''; if (diam) layar('masuk'); return lMasuk({ t: 'Sesi lapangan berakhir. Bila Anda sudah login di SASANDO, ketuk “Sambungkan akun SASANDO”.', sambung: 1 }); }
       if (diam) { $('hdrU').textContent = (S.prof && S.prof.nama || '') + ' · offline'; return; }
       var p = null; try { p = JSON.parse(LS.getItem('lapProf') || 'null'); } catch (er) { } if (p) { S.prof = p; $('hdrU').textContent = p.nama + ' · offline'; lanjutAwal(); } else lMasuk({ t: 'Tidak bisa menghubungi SASANDO: ' + esc(e.message) }); }); }
-/* v6.32: pengingat akun lapangan yang belum terkoneksi email dan/atau belum buat PIN */
+/* v6.32 + v6.49: pengingat akun lapangan yang belum terkoneksi email (hitung mundur H-N menuju 1 Jan 2027) dan/atau belum buat PIN */
 function statusIngatAkun() {
   var P = S.prof; if (!P || P.tingkat === 'penuh') return null;
   var noEm = P.tingkat === 'langsung' || !P.email, noPin = !P.punyaPin;
   if (!noEm && !noPin) return null;
-  if (noEm) return { jenis: 'email', judul: 'Akun belum terhubung email & PIN', teks: 'Kaitkan email & buat PIN sebelum ' + BATAS_EMAIL_TEKS + ' agar foto & riwayat aman.', tbl: '✉ Kaitkan', aksi: kaitkanEmail };
+  if (noEm) {
+    var sisa = Math.max(0, Math.ceil((BATAS_EMAIL.getTime() - Date.now()) / 86400000));
+    var tag = sisa > 0 ? ' (H-' + sisa + ' menuju 1 Jan 2027)' : ' (Batas terlewati)';
+    return { jenis: 'email', sisa: sisa, judul: 'Wajib kaitkan email' + tag, teks: 'Masuk tanpa email dihentikan mulai 1 Jan 2027. Kaitkan email & buat PIN sekarang agar foto & riwayat Anda tetap aman.', tbl: '✉ Kaitkan Email Sekarang', aksi: kaitkanEmail };
+  }
   return { jenis: 'pin', judul: 'Akun belum punya PIN masuk cepat', teks: 'Buat PIN 4–6 angka agar bisa masuk cepat tanpa menunggu kode OTP email.', tbl: '🔑 Buat PIN', aksi: function () { aturPin(false); } };
 }
 function ingatAkunKam() {
