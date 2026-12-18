@@ -1144,7 +1144,19 @@ function blok(j, isi) { return isi ? '<div class="bh">' + j + '</div>' + isi : '
 function jelTulis(o) {
   $('jS').textContent = 'STA ' + fmtSta(o.sta);
   $('jR').innerHTML = esc(o.ruas || o.rid) + (o.ppk ? ' <span class="pp">· ' + esc(o.ppk) + '</span>' : '');
-  $('jI').innerHTML = '<div>Jarak ke as ' + Math.round(o.d) + ' m</div>' + (o.arah ? '<div>Arah: ' + (o.naik === true ? 'searah STA naik' : o.naik === false ? 'searah STA turun' : esc(o.arah)) + (o.sumberArah ? ' <span class="mu">(' + o.sumberArah + ')</span>' : '') + '</div>' : '');
+  var dAset = '';
+  try {
+    if (S.idx && o.lat != null && o.lon != null) {
+      var uXY = xy(o.lat, o.lon), bestL = null, bestP = null;
+      (S.idx.lsr || []).forEach(function (t) { if (t.lat == null || t.lon == null) return; var a = xy(t.lat, t.lon), d = Math.hypot(a[0] - uXY[0], a[1] - uXY[1]); if (!bestL || d < bestL.d) bestL = { d: d, t: t }; });
+      (S.idx.posko || []).forEach(function (t) { if (t.lat == null || t.lon == null) return; var a = xy(t.lat, t.lon), d = Math.hypot(a[0] - uXY[0], a[1] - uXY[1]); if (!bestP || d < bestP.d) bestP = { d: d, t: t }; });
+      var pts = [];
+      if (bestL) pts.push('⛰ Longsoran: <b>' + jarakTeks(bestL.d) + '</b>');
+      if (bestP) pts.push('🏠 Posko ' + esc(pendek(bestP.t.n || '', 18)) + ': <b>' + jarakTeks(bestP.d) + '</b>');
+      if (pts.length) dAset = '<div style="margin-top:2px;font-size:11.5px;color:#E2E8F0">' + pts.join(' · ') + '</div>';
+    }
+  } catch (e) { }
+  $('jI').innerHTML = '<div>Jarak ke as ' + Math.round(o.d) + ' m</div>' + (o.arah ? '<div>Arah: ' + (o.naik === true ? 'searah STA naik' : o.naik === false ? 'searah STA turun' : esc(o.arah)) + (o.sumberArah ? ' <span class="mu">(' + o.sumberArah + ')</span>' : '') + '</div>' : '') + dAset;
   $('jK').innerHTML = '<span style="color:' + iriWarna(o.iri) + '">Kondisi ' + (S.data.kond ? 'IRI ' + esc(S.data.kond.per) : 'IRI') + ': ' + (o.iri != null ? o.iri.toFixed(1).replace('.', ',') + ' (' + iriKelas(o.iri) + ')' : 'tanpa data') + '</span>';
   $('jT').innerHTML = blok('Penanganan', (o.prog ? '<div>' + esc(o.prog.th) + ': ' + esc(o.prog.t) + '</div>' : '') + (o.prop ? '<div>' + esc(o.prop.th) + ' ren.: ' + esc(o.prop.t) + '</div>' : ''));
   var jb = function (j, t) { return j ? '<div>' + t + ' ' + esc(j.n) + ' – ' + jarakTeks(Math.abs(j.sta - o.sta)) + ' (STA ' + fmtSta(j.sta) + ')</div>' : ''; };

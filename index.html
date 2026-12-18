@@ -231,9 +231,11 @@
         '<div class="oaCard oaKpi" style="border-left-color:#2E75B6"><div class="t">Realisasi Keuangan</div><div class="n" style="color:#2E75B6">' + fmP(kPct) + '</div><div class="s">' + fmM(keuR) + '</div></div>' +
         '<div class="oaCard oaKpi" style="border-left-color:#16A34A"><div class="t">Realisasi Fisik</div><div class="n" style="color:#16A34A">' + fmP(fPct) + '</div><div class="s">Deviasi ' + (devF >= 0 ? '+' : '') + fmP(devF) + '</div></div>' +
         '<div class="oaCard oaKpi" style="border-left-color:' + (nTel ? '#DC2626' : '#16A34A') + '"><div class="t">Perlu Perhatian</div><div class="n" style="color:' + (nTel ? '#DC2626' : '#16A34A') + '">' + nTel + '</div><div class="s">terlambat/kritis · ' + nPer + ' peringatan</div></div></div>';
-      h += '<div class="oaCard"><b>Progres per PPK</b><div style="margin-top:6px">' + (sn.ppk || []).map(function (x) {
+      h += '<div class="oaCard"><b>📊 Rekap Progres per PPK (Offline)</b><div style="margin-top:6px">' + (sn.ppk || []).map(function (x) {
         var col = x.fis >= 90 ? '#16A34A' : x.fis >= 75 ? '#2E75B6' : '#D97706';
-        return '<div class="oaRow" style="cursor:pointer" data-ppk="' + escO(x.n) + '"><div style="display:flex;justify-content:space-between"><b>' + escO(x.n) + '</b><span>Fisik <b>' + fmP(x.fis) + '</b> · Keu ' + fmP(x.keu) + '</span></div><div class="oaPbar"><i style="width:' + Math.min(100, Math.max(0, x.fis || 0)) + '%;background:' + col + '"></i></div><div style="font-size:11px;color:#64748B">' + x.nPk + ' paket · ' + fmM(x.pagu) + '</div></div>';
+        var dev = x.dev != null ? (' · Dev ' + (x.dev >= 0 ? '+' : '') + fmP(x.dev)) : '';
+        var rlT = x.real != null ? (' · Real ' + fmM(x.real)) : '';
+        return '<div class="oaRow" style="cursor:pointer" data-ppk="' + escO(x.n) + '"><div style="display:flex;justify-content:space-between"><b>' + escO(x.n) + '</b><span>Fisik <b>' + fmP(x.fis) + '</b> · Keu ' + fmP(x.keu) + '</span></div><div class="oaPbar"><i style="width:' + Math.min(100, Math.max(0, x.fis || 0)) + '%;background:' + col + '"></i></div><div style="font-size:11px;color:#64748B">' + x.nPk + ' paket · ' + fmM(x.pagu) + rlT + dev + '</div></div>';
       }).join('') + '</div></div>';
       main.innerHTML = h;
       main.querySelectorAll('[data-ppk]').forEach(function (el2) { el2.onclick = function () { oaPpk = el2.dataset.ppk; if (sel) sel.value = oaPpk; renderOff(); }; });
@@ -248,17 +250,17 @@
       var inp = document.getElementById('oaCari'); if (inp) inp.oninput = function () { oaQ = inp.value; renderOff(); };
     } else if (oaView === 'peringatan') {
       var pr = (sn.per || []).filter(function (x) { return oaPpk === 'Semua PPK' || x.ppk === oaPpk; });
-      var h14 = (sn.h14 || []).filter(function (x) { return oaPpk === 'Semua PPK' || x.ppk === oaPpk; });
+      var phoList = (sn.pho && sn.pho.length ? sn.pho : (sn.h14 || [])).filter(function (x) { return oaPpk === 'Semua PPK' || x.ppk === oaPpk; });
       var kib = (sn.kib || []).filter(function (x) { return oaPpk === 'Semua PPK' || x.ppk === oaPpk; });
       main.innerHTML = '<div class="oaCard"><b>⚠ Peringatan Aktif (' + pr.length + ')</b><div style="margin-top:6px">' +
         (pr.map(function (x) { return '<div class="oaRow"><div><b>' + escO(x.kd) + '</b> <span class="oaChip r">' + escO(x.ppk) + '</span></div><div style="font-size:12.5px">' + escO(x.ket) + '</div></div>'; }).join('') || '<div style="color:#15803D">✓ Tidak ada peringatan tercatat pada snapshot terakhir.</div>') + '</div></div>' +
-        (h14.length ? '<div class="oaCard"><b>📅 Kontrak Mendekati PHO (H-14 · ' + h14.length + ')</b><div style="margin-top:6px">' +
-          h14.map(function (x) { return '<div class="oaRow"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + escO(x.kd) + ' · ' + escO(x.nm) + '</b><span class="oaChip ' + (x.hari <= 0 ? 'r' : 'w') + '">' + (x.hari <= 0 ? 'Lewat ' + Math.abs(x.hari) + ' hr' : 'H-' + x.hari) + '</span></div><div style="font-size:12px;color:#475569">' + escO(x.ppk) + ' · PHO ' + escO(x.pho) + ' · Fisik ' + fmP(x.fis) + '</div></div>'; }).join('') + '</div></div>' : '') +
+        (phoList.length ? '<div class="oaCard"><b>📅 Jadwal Kontrak &amp; Siaga PHO (≤ 45 hr · ' + phoList.length + ')</b><div style="margin-top:6px">' +
+          phoList.map(function (x) { return '<div class="oaRow"><div style="display:flex;justify-content:space-between;gap:6px"><b>' + escO(x.kd) + ' · ' + escO(x.nm) + '</b><span class="oaChip ' + (x.hari <= 0 ? 'r' : x.hari <= 14 ? 'y' : 'g') + '">' + (x.hari <= 0 ? 'Lewat ' + Math.abs(x.hari) + ' hr' : 'H-' + x.hari) + '</span></div><div style="font-size:12px;color:#475569">' + escO(x.ppk) + ' · PHO ' + escO(x.pho) + ' · Fisik ' + fmP(x.fis) + (x.keu != null ? ' · Keu ' + fmP(x.keu) : '') + '</div></div>'; }).join('') + '</div></div>' : '') +
         (kib.length ? '<div class="oaCard"><b>◈ Ringkasan Dokumen KIBIMA per PPK</b><div style="margin-top:6px">' +
           kib.map(function (x) { var c = x.pct >= 95 ? '#16A34A' : x.pct >= 80 ? '#2E75B6' : '#DC2626'; return '<div class="oaRow"><div style="display:flex;justify-content:space-between;font-size:12.5px"><b>' + escO(x.ppk) + '</b><span style="color:' + c + ';font-weight:700">' + fmP(x.pct) + ' (' + x.real + '/' + x.keb + ')</span></div><div class="oaBar"><i style="width:' + Math.min(100, x.pct) + '%;background:' + c + '"></i></div></div>'; }).join('') + '</div></div>' : '');
     } else {
-      var menuOn = ['Rekap progres lengkap', 'Pembanding BPJN NTT', 'Kurva S', 'Keuangan', 'DIPA & Revisi', 'Padat karya', 'KIBIMA & Arsip Dokumen', 'Pengadaan (SIPBJ)', 'Kepatuhan & Rapor', 'Kalender & Kontrak', 'Kemantapan Jalan', 'Kondisi Jembatan', 'Titik Longsoran', 'Posko & Siaga Bencana', 'Strip Map', 'Peta', 'Paparan Pimpinan', 'Riwayat 2021–2027', 'Data & Pembaruan'];
-      main.innerHTML = '<div class="oaCard"><b>Menu Memerlukan Koneksi Internet</b><div style="font-size:12px;color:#64748B;margin:4px 0 10px">Saat offline, Anda tetap dapat mengakses <b>Beranda, Paket, Peringatan, Kamera STA, dan Mode Jelajah</b>. Menu di bawah memerlukan koneksi internet:</div><div class="oaMenuG">' +
+      var menuOn = ['Pembanding BPJN NTT', 'Kurva S', 'Keuangan', 'DIPA & Revisi', 'Padat karya', 'Pengadaan (SIPBJ)', 'Kepatuhan & Rapor', 'Kemantapan Jalan', 'Kondisi Jembatan', 'Titik Longsoran', 'Posko & Siaga Bencana', 'Strip Map', 'Peta', 'Paparan Pimpinan', 'Riwayat 2021–2027', 'Data & Pembaruan'];
+      main.innerHTML = '<div class="oaCard"><b>Menu Memerlukan Koneksi Internet</b><div style="font-size:12px;color:#64748B;margin:4px 0 10px">Saat offline, Anda tetap dapat mengakses <b>Beranda (Rekap PPK), Paket, Peringatan (Jadwal PHO &amp; KIBIMA), Kamera STA, dan Mode Jelajah</b>. Menu di bawah memerlukan koneksi internet:</div><div class="oaMenuG">' +
         menuOn.map(function (nm) { return '<button type="button" class="oaMenuI" data-nm="' + escO(nm) + '"><span>' + escO(nm) + '</span><span>🔒</span></button>'; }).join('') + '</div></div>';
       main.querySelectorAll('.oaMenuI').forEach(function (b) { b.onclick = function () { toastOff('📴 <b>Sedang Offline</b> — Menu <b>' + escO(b.dataset.nm) + '</b> memerlukan koneksi internet. Kembali online lalu ketuk <b>↻ Online</b> untuk mengaksesnya.'); }; });
     }
