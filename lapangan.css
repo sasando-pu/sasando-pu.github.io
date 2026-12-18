@@ -181,6 +181,20 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 #kam:not(.mVideo) #jepret.g-hijau{background:#16a34a}
 #kam:not(.mVideo) #jepret.g-kuning,#kam:not(.mVideo) #jepret.g-merah{background:#F2C14E}
 #kam:not(.mVideo) #jepret.g-merah::after{content:'';position:absolute;inset:0;margin:auto;width:36px;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 23 21H1z' fill='%23b91c1c'/%3E%3Cpath d='M11 9h2v6h-2zM11 16.5h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat}
+/* v6.53: Mode Video mengikuti warna & peringatan keakurasian GPS sebelum merekam + badge GPS live di #kRec */
+#kam.mVideo:not(.rek) #jepret.g-hijau{background:#16a34a}
+#kam.mVideo:not(.rek) #jepret.g-kuning,#kam.mVideo:not(.rek) #jepret.g-merah{background:#F2C14E}
+#kam.mVideo:not(.rek) #jepret.g-hijau::before,#kam.mVideo:not(.rek) #jepret.g-kuning::before{content:'';position:absolute;inset:0;margin:auto;width:28px;height:28px;border-radius:50%;background:#DC2626;border:2.5px solid #fff}
+#kam.mVideo:not(.rek) #jepret.g-merah::after{content:'';position:absolute;inset:0;margin:auto;width:36px;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 23 21H1z' fill='%23b91c1c'/%3E%3Cpath d='M11 9h2v6h-2zM11 16.5h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat}
+#kRec{display:none;align-items:center;gap:8px;white-space:nowrap}
+#kam.rek #kRec{display:inline-flex}
+#kRec .recGps{font-size:11.5px;padding:1px 7px;border-radius:10px;font-weight:bold}
+#kRec .recGps.g-hijau{background:#15803d;color:#fff}
+#kRec .recGps.g-kuning{background:#F2C14E;color:#111}
+#kRec .recGps.g-merah{background:#7f1d1d;color:#fff;border:1px solid #fecaca}
+.pvvGps{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;font-size:11.5px;font-weight:bold}
+.pvvGps.g-hijau{background:#15803d;color:#fff}.pvvGps.g-kuning{background:#F2C14E;color:#111}.pvvGps.g-merah{background:#b91c1c;color:#fff}
+.pvvWarn{margin-top:4px;font-size:12px;color:#FDE68A}
 /* v6.32 – bilah zoom & mode di area gelap bawah (tidak menutupi viewfinder/cap); tombol balik kamera; pengingat akun; kunci orientasi label Mode Jelajah */
 #kBar{position:absolute;left:10px;right:10px;bottom:calc(98px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;z-index:5;pointer-events:none}
 #kBar>*{pointer-events:auto}

@@ -489,7 +489,7 @@ function izinAmbil() { var g = statusGps();
   if (g.w === 'kuning') toast('⚠ Akurasi belum optimal – lokasi bisa selisih beberapa meter.', 3000);
   return true; }
 function tandaGps() { var e = $('kGps'); if (!e) return; var g = statusGps(); e.textContent = g.p; e.title = g.t; e.className = 'g-' + g.w;
-  var j = $('jepret'); if (j) { j.className = 'g-' + g.w; j.setAttribute('aria-label', 'Ambil foto – ' + g.t); } }
+  var j = $('jepret'); if (j) { j.className = 'g-' + g.w; var lbl = S.kamMode === 'video' ? (S.rec ? 'Hentikan rekaman' : 'Mulai rekam video') : 'Ambil foto'; j.setAttribute('aria-label', lbl + ' – ' + g.t); } }
 /* v6.30: interval STA + jepret otomatis */
 var IVL = [1, 5, 10, 25, 50, 100];
 function ivl() { return IVL.indexOf(+S.opsi.ivl) >= 0 ? +S.opsi.ivl : 50; }
@@ -1178,7 +1178,7 @@ function videoJenis() { var L = ['video/mp4;codecs=avc1', 'video/mp4', 'video/we
 function modeKamera(m) { if (S.rec) return toast('Hentikan rekaman dulu.', 2000); if (m === 'video' && !videoBisa()) return toast('HP/browser ini belum mendukung rekam video berstempel. Perbarui Chrome atau iOS.', 5000);
   S.kamMode = m; var k = $('kam'); if (!k) return; k.classList.toggle('mVideo', m === 'video');
   [].slice.call(document.querySelectorAll('#kMode button')).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); });
-  $('jepret').setAttribute('aria-label', m === 'video' ? 'Mulai rekam video' : 'Ambil foto'); }
+  tandaGps(); }
 function videoTombol() { if (S.rec) videoStop(); else if (izinAmbil()) videoMulai(); }
 function videoMulai() { var v = $('kv'); if (S._siapRec) return; if (!S.stream || !v || !v.videoWidth) return toast('Kamera belum siap.', 2500);
   S._siapRec = 1;
@@ -1191,11 +1191,19 @@ function videoMulai() { var v = $('kv'); if (S._siapRec) return; if (!S.stream |
       var W = samping ? h0 : w0, H = samping ? w0 : h0, cv = document.createElement('canvas'), ov = document.createElement('canvas'); cv.width = ov.width = W; cv.height = ov.height = H;
       cv.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none'; document.body.appendChild(cv);
       var c = cv.getContext('2d'), oc = ov.getContext('2d'), ket = ($('kKet') && $('kKet').value || '').trim(), o0 = S.kini || hitung() || {};
-      var R = { t0: Date.now(), potong: [], cv: cv, o: o0, ket: ket, tCap: 0 };
+      var g0 = statusGps(), acc0 = (S.pos && isFinite(S.pos.acc)) ? Math.round(S.pos.acc) : null;
+      var R = { t0: Date.now(), potong: [], cv: cv, o: o0, ket: ket, tCap: 0, tWarn: 0, accMin: acc0, accMaks: acc0, wBuruk: g0.w };
+      var rankG = { hijau: 0, kuning: 1, merah: 2 };
       var gambar = function () { if (S.rec !== R) return; var now = Date.now();
-        if (now - R.tCap > 150) { R.tCap = now; oc.clearRect(0, 0, W, H); try { gambarCap(oc, W, H, S.kini || R.o, R.ket, hariWita(new Date())); } catch (e) { } }
+        if (now - R.tCap > 150) { R.tCap = now; oc.clearRect(0, 0, W, H); try { gambarCap(oc, W, H, S.kini || R.o, R.ket, hariWita(new Date())); } catch (e) { }
+          var gk = statusGps(), ac = (S.pos && isFinite(S.pos.acc)) ? Math.round(S.pos.acc) : null;
+          if (ac != null) { R.accMin = R.accMin == null ? ac : Math.min(R.accMin, ac); R.accMaks = R.accMaks == null ? ac : Math.max(R.accMaks, ac); }
+          if ((rankG[gk.w] || 0) > (rankG[R.wBuruk] || 0)) R.wBuruk = gk.w;
+          if (gk.w === 'merah' && now - R.tWarn > 12000) { R.tWarn = now; toast('⚠ ' + gk.t + ' – STA video berisiko meleset.', 3200); }
+          var d = Math.floor((now - R.t0) / 1000), e = $('kRec');
+          if (e) e.innerHTML = '● ' + pad(Math.floor(d / 60), 2) + ':' + pad(d % 60, 2) + ' / 01:00 <span class="recGps g-' + gk.w + '" title="' + esc(gk.t) + '">' + esc(gk.p) + '</span>';
+        }
         c.save(); c.translate(W / 2, H / 2); c.rotate((rot === 90 ? -90 : rot === 270 ? 90 : rot === 180 ? 180 : 0) * Math.PI / 180); var zd = S.zd || 1; c.drawImage(v, (v.videoWidth - v.videoWidth / zd) / 2, (v.videoHeight - v.videoHeight / zd) / 2, v.videoWidth / zd, v.videoHeight / zd, -w0 / 2, -h0 / 2, w0, h0); c.restore(); c.drawImage(ov, 0, 0);
-        var d = Math.floor((now - R.t0) / 1000), e = $('kRec'); if (e) e.textContent = '● ' + pad(Math.floor(d / 60), 2) + ':' + pad(d % 60, 2) + ' / 01:00';
         if (now - R.t0 >= VID_MAKS * 1000) return videoStop();
         R.raf = requestAnimationFrame(gambar); };
       var st = cv.captureStream(30); if (mik) mik.getAudioTracks().forEach(function (t) { st.addTrack(t); });
@@ -1216,7 +1224,11 @@ function videoSelesai(R, mime) { pulihSkala(); var tipe = /mp4/.test(mime) ? 'vi
   if (S.opsi.simpanOto) unduh(url, nama);
   var x = $('pvv'); if (x) x.remove(); x = document.createElement('div'); x.id = 'pvv';
   var bolehUnggah = R.dtk <= VID_UNGGAH && !!S.t;
-  x.innerHTML = '<video controls playsinline src="' + url + '"></video><div class="pvvKet">' + Math.round(R.dtk) + ' detik · ' + (blob.size / 1048576).toFixed(1).replace('.', ',') + ' MB' + (bolehUnggah ? '' : R.dtk > VID_UNGGAH ? ' · lebih dari ' + VID_UNGGAH + ' detik: hanya disimpan di HP' : '') + '</div>' +
+  var gW = R.wBuruk || (o.acc > 18 ? 'merah' : o.acc > 6 ? 'kuning' : 'hijau');
+  var accTxt = R.accMin != null && R.accMaks != null ? (R.accMin === R.accMaks ? '±' + R.accMin + ' m' : '±' + R.accMin + '–' + R.accMaks + ' m') : (o.acc ? '±' + Math.round(o.acc) + ' m' : 'GPS?');
+  var gpsBadge = '<span class="pvvGps g-' + gW + '">' + (gW === 'hijau' ? '✓ GPS ' : gW === 'kuning' ? '! GPS ' : '✕ GPS ') + esc(accTxt) + '</span>';
+  var gpsWarn = gW === 'merah' ? '<div class="pvvWarn">⚠ Akurasi GPS sempat lemah (' + esc(accTxt) + ') saat merekam – posisi/STA video berisiko tidak akurat.</div>' : gW === 'kuning' ? '<div class="pvvWarn">⚠ Akurasi GPS belum optimal (' + esc(accTxt) + ') – posisi bisa selisih beberapa meter.</div>' : '';
+  x.innerHTML = '<video controls playsinline src="' + url + '"></video><div class="pvvKet">' + Math.round(R.dtk) + ' detik · ' + (blob.size / 1048576).toFixed(1).replace('.', ',') + ' MB ' + gpsBadge + (bolehUnggah ? '' : R.dtk > VID_UNGGAH ? ' · lebih dari ' + VID_UNGGAH + ' detik: hanya disimpan di HP' : '') + gpsWarn + '</div>' +
     '<div class="pvvTbl"><button class="btn" id="vSimpan">⬇ Simpan / Bagikan</button>' + (bolehUnggah ? '<button class="btn" id="vUnggah">⬆ Unggah ke SASANDO</button>' : '') + '<button class="btn k" id="vTutup">Tutup</button></div>';
   document.body.appendChild(x);
   var aman = false;
