@@ -114,12 +114,23 @@
   if (window.visualViewport) window.visualViewport.addEventListener('resize', ukur);
   /* v4.70 + v5.0: SASANDO di dalam bingkai meminta membuka halaman Lapangan atau izin/kirim notifikasi sistem lewat peluncur PWA */
   function notifPerm_() { return ('Notification' in window) ? Notification.permission : 'unsupported'; }
+  /* v6.58 butir 5: status service worker & cache dikirim ke aplikasi (iframe lintas-origin tidak bisa membacanya sendiri) */
+  function swKirim_(w) {
+    try {
+      if (!('serviceWorker' in navigator)) { w.postMessage({ sasandoSw: { didukung: 0 } }, '*'); return; }
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        var aktif = !!(reg && reg.active);
+        var kirim = function (c) { try { w.postMessage({ sasandoSw: { didukung: 1, aktif: aktif, cache: c || '' } }, '*'); } catch (er) { } };
+        if (window.caches) caches.keys().then(function (ks) { kirim(ks.filter(function (k) { return /sasando/i.test(k); })[0] || ''); }).catch(function () { kirim(''); }); else kirim('');
+      }).catch(function () { });
+    } catch (er) { }
+  }
   window.addEventListener('message', function (e) {
     if (window.top !== window.self) return;
     if (!/^https:\/\/([\w-]+\.)*(googleusercontent\.com|google\.com)$/.test(e.origin) || !e.data) return;
     var dariIframe = false; try { var w = e.source; while (w && w !== window) { if (w === f.contentWindow) { dariIframe = true; break; } if (w === w.parent) break; w = w.parent; } } catch (er) {}
     if (!dariIframe) return;
-    if (e.data.sasandoPing) { if (SUMBER.indexOf(e.source) < 0) SUMBER.push(e.source); var pwaTok = ''; try { pwaTok = localStorage.getItem('sasando_pwa_tok') || ''; } catch (er) { } try { var minta = false; try { minta = !!sessionStorage.getItem('lapAuto'); } catch (er) { } e.source.postMessage({ sasandoPong: 1, aman: inset(), tinggi: window.innerHeight, notifPerm: notifPerm_(), tok: pwaTok, mintaLapTok: minta, terpasang: window.navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) }, '*'); } catch (er) { } return; }
+    if (e.data.sasandoPing) { if (SUMBER.indexOf(e.source) < 0) SUMBER.push(e.source); var pwaTok = ''; try { pwaTok = localStorage.getItem('sasando_pwa_tok') || ''; } catch (er) { } try { var minta = false; try { minta = !!sessionStorage.getItem('lapAuto'); } catch (er) { } e.source.postMessage({ sasandoPong: 1, aman: inset(), tinggi: window.innerHeight, notifPerm: notifPerm_(), tok: pwaTok, mintaLapTok: minta, terpasang: window.navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) }, '*'); } catch (er) { } swKirim_(e.source); return; }
     if (e.data.sasandoSimpanTok) { try { localStorage.setItem('sasando_pwa_tok', String(e.data.sasandoSimpanTok || '')); } catch (er) { } return; }
     if (e.data.sasandoOffSnap) { try { var snIn = e.data.sasandoOffSnap, taIn = String(snIn.ta || '2026'); localStorage.setItem('sasando_off_snap_' + taIn, JSON.stringify(snIn)); localStorage.setItem('sasando_off_ta_aktif', taIn); var tas = []; try { tas = JSON.parse(localStorage.getItem('sasando_off_tas') || '[]'); } catch (eT) { } if (tas.indexOf(taIn) < 0) { tas.push(taIn); tas.sort().reverse(); localStorage.setItem('sasando_off_tas', JSON.stringify(tas)); } if (!snIn.defTa || String(snIn.defTa) === taIn) localStorage.setItem('sasando_off_snap', JSON.stringify(snIn)); } catch (er) { } return; }
     if (e.data.sasandoLapTok) { var lt = String(e.data.sasandoLapTok || '').replace(/[^a-f0-9]/gi, ''); if (lt.length >= 32) { try { localStorage.setItem('lapTok', lt); } catch (er) { }   /* v6.6 B1: token Lapangan akun yang login */
