@@ -1192,12 +1192,14 @@ function videoMulai() { var v = $('kv'); if (S._siapRec) return; if (!S.stream |
       cv.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none'; document.body.appendChild(cv);
       var c = cv.getContext('2d'), oc = ov.getContext('2d'), ket = ($('kKet') && $('kKet').value || '').trim(), o0 = S.kini || hitung() || {};
       var g0 = statusGps(), acc0 = (S.pos && isFinite(S.pos.acc)) ? Math.round(S.pos.acc) : null;
-      var R = { t0: Date.now(), potong: [], cv: cv, o: o0, ket: ket, tCap: 0, tWarn: 0, accMin: acc0, accMaks: acc0, wBuruk: g0.w };
+      var sta0 = (o0.dekat && o0.staAda) ? fmtSta(o0.sta, S.opsi.sta) : '';
+      var R = { t0: Date.now(), potong: [], cv: cv, o: o0, ket: ket, tCap: 0, tWarn: 0, accMin: acc0, accMaks: acc0, wBuruk: g0.w, staAwal: sta0, staAkhir: sta0 };
       var rankG = { hijau: 0, kuning: 1, merah: 2 };
       var gambar = function () { if (S.rec !== R) return; var now = Date.now();
         if (now - R.tCap > 150) { R.tCap = now; oc.clearRect(0, 0, W, H); try { gambarCap(oc, W, H, S.kini || R.o, R.ket, hariWita(new Date())); } catch (e) { }
           var gk = statusGps(), ac = (S.pos && isFinite(S.pos.acc)) ? Math.round(S.pos.acc) : null;
           if (ac != null) { R.accMin = R.accMin == null ? ac : Math.min(R.accMin, ac); R.accMaks = R.accMaks == null ? ac : Math.max(R.accMaks, ac); }
+          if (S.kini && S.kini.dekat && S.kini.staAda) { var skSta = fmtSta(S.kini.sta, S.opsi.sta); if (!R.staAwal) R.staAwal = skSta; R.staAkhir = skSta; }
           if ((rankG[gk.w] || 0) > (rankG[R.wBuruk] || 0)) R.wBuruk = gk.w;
           if (gk.w === 'merah' && now - R.tWarn > 12000) { R.tWarn = now; toast('⚠ ' + gk.t + ' – STA video berisiko meleset.', 3200); }
           var d = Math.floor((now - R.t0) / 1000), e = $('kRec');
@@ -1217,18 +1219,21 @@ function videoStop() { var R = S.rec; if (!R) return; S.rec = null; R.dtk = Math
 document.addEventListener('visibilitychange', function () { if (document.hidden && S.rec) videoStop(); });
 function pulihSkala() { var a = document.activeElement; if (a && a.blur) a.blur(); var m = document.querySelector('meta[name=viewport]'); if (m) { var c = m.getAttribute('content'); m.setAttribute('content', c + ', minimum-scale=1'); setTimeout(function () { m.setAttribute('content', c); }, 300); } window.scrollTo(0, 0); }
 ['gesturestart', 'gesturechange'].forEach(function (n) { document.addEventListener(n, function (e) { if ($('kam') || $('pvv') || $('pv')) e.preventDefault(); }, { passive: false }); });
-function videoSelesai(R, mime) { pulihSkala(); var tipe = /mp4/.test(mime) ? 'video/mp4' : 'video/webm', blob = new Blob(R.potong, { type: tipe }); if (!blob.size) return toast('Rekaman kosong – coba lagi.', 4000);
+function videoSelesai(R, mime) { pulihSkala(); var tipe = /mp4/.test(mime) ? 'video/mp4' : 'video/webm', blob = new Blob(R.potong, { type: tipe }); R.potong = []; if (!blob.size) return toast('Rekaman kosong – coba lagi.', 4000);
   var o = R.o, wt = hariWita(new Date(R.t0)), sta = o.dekat && o.staAda ? fmtSta(o.sta, S.opsi.sta) : '', url = URL.createObjectURL(blob);
+  var staRentang = (R.staAwal && R.staAkhir && R.staAwal !== R.staAkhir) ? ('STA ' + R.staAwal + ' → ' + R.staAkhir) : (R.staAwal ? 'STA ' + R.staAwal : (sta ? 'STA ' + sta : ''));
+  var accTxt = R.accMin != null && R.accMaks != null ? (R.accMin === R.accMaks ? '±' + R.accMin + ' m' : '±' + R.accMin + '–' + R.accMaks + ' m') : (o.acc ? '±' + Math.round(o.acc) + ' m' : 'GPS?');
+  var ketAuto = [R.ket, staRentang, 'GPS ' + accTxt].filter(Boolean).join(' · ');
   var nama = wt.file + '_STA-' + (sta ? sta.replace('+', '') : 'luar') + (tipe === 'video/mp4' ? '.mp4' : '.webm');
-  var meta = { lat: o.lat, lon: o.lon, acc: o.acc, rid: o.rid || '', ruas: o.ruas || '', sta: sta, ket: R.ket, dtk: R.dtk, ppk: o.w2 ? o.ppk || '' : '' };
+  var meta = { lat: o.lat, lon: o.lon, acc: o.acc, accMin: R.accMin, accMaks: R.accMaks, rid: o.rid || '', ruas: o.ruas || '', sta: sta, staAwal: R.staAwal || sta, staAkhir: R.staAkhir || sta, ket: ketAuto, dtk: R.dtk, ppk: o.w2 ? o.ppk || '' : '' };
   if (S.opsi.simpanOto) unduh(url, nama);
   var x = $('pvv'); if (x) x.remove(); x = document.createElement('div'); x.id = 'pvv';
   var bolehUnggah = R.dtk <= VID_UNGGAH && !!S.t;
   var gW = R.wBuruk || (o.acc > 18 ? 'merah' : o.acc > 6 ? 'kuning' : 'hijau');
-  var accTxt = R.accMin != null && R.accMaks != null ? (R.accMin === R.accMaks ? '±' + R.accMin + ' m' : '±' + R.accMin + '–' + R.accMaks + ' m') : (o.acc ? '±' + Math.round(o.acc) + ' m' : 'GPS?');
   var gpsBadge = '<span class="pvvGps g-' + gW + '">' + (gW === 'hijau' ? '✓ GPS ' : gW === 'kuning' ? '! GPS ' : '✕ GPS ') + esc(accTxt) + '</span>';
+  var staBadge = staRentang ? ' <span class="pvvGps" style="background:#EEF2FF;color:#1E3A8A">' + esc(staRentang) + '</span>' : '';
   var gpsWarn = gW === 'merah' ? '<div class="pvvWarn">⚠ Akurasi GPS sempat lemah (' + esc(accTxt) + ') saat merekam – posisi/STA video berisiko tidak akurat.</div>' : gW === 'kuning' ? '<div class="pvvWarn">⚠ Akurasi GPS belum optimal (' + esc(accTxt) + ') – posisi bisa selisih beberapa meter.</div>' : '';
-  x.innerHTML = '<video controls playsinline src="' + url + '"></video><div class="pvvKet">' + Math.round(R.dtk) + ' detik · ' + (blob.size / 1048576).toFixed(1).replace('.', ',') + ' MB ' + gpsBadge + (bolehUnggah ? '' : R.dtk > VID_UNGGAH ? ' · lebih dari ' + VID_UNGGAH + ' detik: hanya disimpan di HP' : '') + gpsWarn + '</div>' +
+  x.innerHTML = '<video controls playsinline src="' + url + '"></video><div class="pvvKet">' + Math.round(R.dtk) + ' detik · ' + (blob.size / 1048576).toFixed(1).replace('.', ',') + ' MB ' + gpsBadge + staBadge + (bolehUnggah ? '' : R.dtk > VID_UNGGAH ? ' · lebih dari ' + VID_UNGGAH + ' detik: hanya disimpan di HP' : '') + gpsWarn + '</div>' +
     '<div class="pvvTbl"><button class="btn" id="vSimpan">⬇ Simpan / Bagikan</button>' + (bolehUnggah ? '<button class="btn" id="vUnggah">⬆ Unggah ke SASANDO</button>' : '') + '<button class="btn k" id="vTutup">Tutup</button></div>';
   document.body.appendChild(x);
   var aman = false;
