@@ -295,3 +295,22 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 @media (orientation:landscape) and (max-height:560px){#kProg{left:12px;right:auto;bottom:calc(52px + env(safe-area-inset-bottom));justify-content:flex-start}}
 
 .kamLeg{background:rgba(255,255,255,.9);padding:3px 6px;border-radius:6px;font:11px/1.3 system-ui,sans-serif;color:#111}.kamLeg i{display:inline-block;width:12px;height:4px;border-radius:2px;margin:0 3px 2px 6px;vertical-align:middle}.kamLeg i:first-child{margin-left:0}
+
+/* v6.66 butir 8: kontrol kamera ringkas – 3 tombol kecil satu baris + palet pendek (tidak menutupi preview) */
+#kBar{gap:6px}
+#kBar .kb{min-width:64px;height:38px;padding:0 12px;border-radius:19px;border:1px solid rgba(242,193,78,.32);background:rgba(20,39,74,.88);color:#fff;font:700 12.5px system-ui;white-space:nowrap}
+#kBar .kb.on{background:#F2C14E;color:#14274A;border-color:#F2C14E}
+#kBar .kb.buka{outline:2px solid #F2C14E;outline-offset:1px}
+#kam.rek #kBar #kbP,#kam.rek #kBar #kbM{display:none}
+#kPal{position:absolute;left:10px;right:10px;bottom:calc(142px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:7;pointer-events:none}
+#kPal.hide{display:none!important}
+#kPal>*{pointer-events:auto;position:static;left:auto;bottom:auto;transform:none;align-items:center;justify-content:center;gap:6px;background:rgba(20,39,74,.96);border:1px solid rgba(242,193,78,.4);border-radius:24px;padding:6px 8px;max-width:100%;flex-wrap:wrap}
+#kPal #kZoom button{min-width:44px;height:44px;padding:0 8px;border:0;border-radius:22px;background:none;color:#fff;font:600 13px system-ui}
+#kPal #kZoom button.on{background:#F2C14E;color:#14274A}
+#kPal #kMode button{min-width:70px;height:44px;padding:0 14px;border:0;border-radius:22px;background:none;color:#fff;font:600 13px system-ui}
+#kPal #kMode button.on{background:#F2C14E;color:#14274A;font-weight:700}
+#kPal #kProg{display:flex}
+#kPal #kProg button.pg{min-width:62px;height:44px}
+#kPal #kProg .pgS button{min-width:46px;height:44px}
+#kPal #kProg button.pgM{height:44px;min-width:52px}
+@media (orientation:landscape) and (max-height:560px){#kBar{left:12px;right:auto;bottom:calc(10px + env(safe-area-inset-bottom))}#kPal{left:12px;right:auto;bottom:calc(56px + env(safe-area-inset-bottom));justify-content:flex-start}}
