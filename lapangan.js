@@ -78,7 +78,7 @@ function hitung() {
   o.lsr = []; o.paket = []; o.diAtas = null; o.jNaik = null; o.jTurun = null;
   o.posko = S.idx.posko.filter(function (t) { var a = xy(t.lat, t.lon), b = xy(p.lat, p.lon); return Math.hypot(a[0] - b[0], a[1] - b[1]) <= 3000; })[0] || null;
   var pj = S.idx.ijdSeg && S.idx.ijdSeg.length ? proyeksi({ seg: S.idx.ijdSeg }, p.lat, p.lon) : null; if (pj && pj.d > 60) { var uj = S.idx.ijd[pj.seg.ijd]; o.ijdJauh = { sub: uj.sub, d: pj.d }; }   /* v6.63: untuk pesan alasan */
-  if (pj && pj.d <= 60) { var u = S.idx.ijd[pj.seg.ijd]; o.ijd = { n: u.n, sub: u.sub, kab: u.kab, sta: pj.sta, d: pj.d, perk: u.perk, pk: u.pk || [], len: u.len }; }   /* v4.76 J14 */
+  if (pj && pj.d <= 60) { var u = S.idx.ijd[pj.seg.ijd]; o.ijd = { k: pj.seg.ijd, n: u.n, sub: u.sub, kab: u.kab, sta: pj.sta, d: pj.d, perk: u.perk, pk: u.pk || [], len: u.len }; }   /* v4.76 J14 */
   o.lsrDekat = S.idx.lsr.filter(function (t) { var a = xy(t.lat, t.lon), b = xy(p.lat, p.lon); return Math.hypot(a[0] - b[0], a[1] - b[1]) <= 50; })[0] || null;
   if (pr.sta == null) return o;
   var J = S.idx.jbt.filter(function (j) { return j.rid === pr.id; });   /* v4.75 K20: jembatan juga di ruas satker lain */
@@ -468,6 +468,8 @@ function balikKamera() {
   toast(S.kamDepan ? 'Kamera depan aktif' : 'Kamera belakang aktif', 1800);
   bukaStreamKamera();
 }
+function kamIjdSorot() { try { if (!S._kamIjd || !S.pos || !S.idx || !S.idx.ijdSeg || !S.idx.ijdSeg.length) return; var pj = proyeksi({ seg: S.idx.ijdSeg }, S.pos.lat, S.pos.lon), ak = pj && pj.d <= 60 ? pj.seg.ijd : -1;
+  S._kamIjd.forEach(function (ly, k) { if (ly) { ly.setStyle(k === ak ? { color: '#7E22CE', weight: 7, opacity: 1 } : { color: '#C4B5FD', weight: 3, opacity: 0.9 }); if (k === ak) ly.bringToFront(); } }); } catch (e) { } }   /* v6.65 butir 9 */
 function kamSwap(on) {
   var k = $('kam'), p = $('kamPeta'); if (!k || !p) return;
   S._kamSwap = !!on; k.classList.toggle('swap', S._kamSwap); p.classList.toggle('hide', !S._kamSwap);
@@ -477,9 +479,11 @@ function kamSwap(on) {
       S._kamMap = L.map('kamPeta', { zoomControl: false, preferCanvas: true }).setView([lat, lon], 16);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(S._kamMap);
       if (S.idx && S.idx.seg) S.idx.seg.forEach(function (g) { L.polyline(g.pts || g, { color: '#F97316', weight: 3, opacity: 0.85 }).addTo(S._kamMap); });
+      S._kamIjd = []; if (S.idx && S.idx.ijd) S.idx.ijd.forEach(function (u, k) { var P = dekode(u.g || ''); if (P.length > 1) S._kamIjd[k] = L.polyline(P, { color: '#A855F7', weight: 4, opacity: 0.9 }).addTo(S._kamMap); });   /* v6.65 butir 9 */
+      var lg = L.control({ position: 'bottomleft' }); lg.onAdd = function () { var d = L.DomUtil.create('div', 'kamLeg'); d.innerHTML = '<i style="background:#F97316"></i>Ruas nasional <i style="background:#7E22CE"></i>IJD aktif <i style="background:#C4B5FD"></i>IJD lain'; return d; }; lg.addTo(S._kamMap);
       S._kamMk = L.marker([lat, lon], { icon: L.divIcon({ className: 'ikU', html: '<div class="ikUt"></div>', iconSize: [24, 24], iconAnchor: [12, 12] }) }).addTo(S._kamMap);
     }
-    setTimeout(function () { if (S._kamMap) { S._kamMap.invalidateSize(); if (S.pos) { S._kamMap.setView([S.pos.lat, S.pos.lon]); if (S._kamMk) S._kamMk.setLatLng([S.pos.lat, S.pos.lon]); } } }, 60);
+    setTimeout(function () { if (S._kamMap) { kamIjdSorot(); S._kamMap.invalidateSize(); if (S.pos) { S._kamMap.setView([S.pos.lat, S.pos.lon]); if (S._kamMk) S._kamMk.setLatLng([S.pos.lat, S.pos.lon]); } } }, 60);
   }
 }
 function tutupKamera() { if (S._kamMap) { try { S._kamMap.remove(); } catch (e) { } S._kamMap = null; S._kamMk = null; } S._kamSwap = false; if (S.rec) videoStop(); var k = $('kam'), v = $('kv');
@@ -661,9 +665,11 @@ function petaDasar(c, x, y, s, lat, lon, R) {
   return ada;
 }
 /* v6.21 + v6.43: jarak > 20 m → panah tegak lurus ke jalan; jarak ≤ 20 m → panah sejajar jalan arah STA kecil → STA besar */
-function titikJalan(o) { var P = xy(o.lat, o.lon), C = S._tj; if (C && C.idx === S.idx && Math.hypot(P[0] - C.p[0], P[1] - C.p[1]) < 2) return C;
-  var best = 9e18, q = null, dir = null; S.idx.seg.forEach(function (g) { var ax = g.a[0], ay = g.a[1], dx = g.b[0] - ax, dy = g.b[1] - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((P[0] - ax) * dx + (P[1] - ay) * dy) / L)) : 0, ex = ax + t * dx - P[0], ey = ay + t * dy - P[1], d = ex * ex + ey * ey; if (d < best) { best = d; q = [ex, ey]; var balik = g.sa != null && g.sb != null && g.sb < g.sa; dir = balik ? [-dx, -dy] : [dx, dy]; } });
-  return S._tj = { idx: S.idx, p: P, v: q, dir: dir }; }
+/* v6.65 butir 9: posisi di IJD (aturan sama dengan lokasiTeks) → panah & sorotan memakai jalur IJD, bukan jalan nasional */
+function diIjd(o) { return !!(o && o.ijd && o.ijd.k != null && (!o.dekat || o.ijd.d + 5 < (o.d == null ? 1e9 : o.d))); }
+function titikJalan(o) { var P = xy(o.lat, o.lon), C = S._tj, ik = diIjd(o) ? o.ijd.k : -1; if (C && C.idx === S.idx && C.ik === ik && Math.hypot(P[0] - C.p[0], P[1] - C.p[1]) < 2) return C;
+  var best = 9e18, q = null, dir = null, SG = ik >= 0 ? S.idx.ijdSeg.filter(function (g) { return g.ijd === ik; }) : S.idx.seg; SG.forEach(function (g) { var ax = g.a[0], ay = g.a[1], dx = g.b[0] - ax, dy = g.b[1] - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((P[0] - ax) * dx + (P[1] - ay) * dy) / L)) : 0, ex = ax + t * dx - P[0], ey = ay + t * dy - P[1], d = ex * ex + ey * ey; if (d < best) { best = d; q = [ex, ey]; var balik = g.sa != null && g.sb != null && g.sb < g.sa; dir = balik ? [-dx, -dy] : [dx, dy]; } });
+  return S._tj = { idx: S.idx, p: P, v: q, dir: dir, ik: ik }; }
 function panahJalan(c, cx, cy, s, rt, o, putar) { if (!S.idx) return; var tj = titikJalan(o), v = tj.v; if (!v) return; var d = Math.hypot(v[0], v[1]);
   var h = Math.max(5, s / 18);
   if (d <= 20) {
@@ -680,7 +686,7 @@ function panahJalan(c, cx, cy, s, rt, o, putar) { if (!S.idx) return; var tj = t
   }
   var p = Math.min(s * 0.42, Math.max(s * 0.24, d * s / 600));
   c.save(); c.translate(cx, cy); c.rotate(Math.atan2(v[0], v[1]) + putar); c.lineCap = 'round'; c.lineJoin = 'round';
-  [['#fff', Math.max(3, s / 55)], ['#EA580C', Math.max(1.5, s / 110)]].forEach(function (w) { c.strokeStyle = w[0]; c.lineWidth = w[1]; c.beginPath(); c.moveTo(0, -rt); c.lineTo(0, -p); c.moveTo(-h * 0.5, -p + h * 0.8); c.lineTo(0, -p); c.lineTo(h * 0.5, -p + h * 0.8); c.stroke(); });
+  [['#fff', Math.max(3, s / 55)], [diIjd(o) ? '#7E22CE' : '#EA580C', Math.max(1.5, s / 110)]].forEach(function (w) { c.strokeStyle = w[0]; c.lineWidth = w[1]; c.beginPath(); c.moveTo(0, -rt); c.lineTo(0, -p); c.moveTo(-h * 0.5, -p + h * 0.8); c.lineTo(0, -p); c.lineTo(h * 0.5, -p + h * 0.8); c.stroke(); });
   c.restore(); }
 function petaMini(c, x, y, s, o) { c.save(); c.fillStyle = '#F3F4F6'; kotak(c, x, y, s, s, 8); c.fill(); c.clip(); var ada = false, dasar = 0;
   var hd = S.kompas != null ? S.kompas : o.head, ikutHP = S.opsi.petaArah === 'hadap' && hd != null, putar = ikutHP ? -hd * Math.PI / 180 : 0, cx = x + s / 2, cy = y + s / 2;   /* v6.19: kunci utara / kunci arah hadap */
@@ -688,8 +694,12 @@ function petaMini(c, x, y, s, o) { c.save(); c.fillStyle = '#F3F4F6'; kotak(c, x
   var L = putar ? s * 1.45 : s, R = 300 * L / s, k = s / 600;   /* saat diputar area digambar lebih luas agar sudut tidak kosong */
   if (o.lat && S.opsi.petaDasar !== false) try { dasar = petaDasar(c, cx - L / 2, cy - L / 2, L, o.lat, o.lon, R); } catch (e) { dasar = 0; }
   if (o.lat && S.idx) { var P = xy(o.lat, o.lon), f = function (q) { return [cx + (q[0] - P[0]) * k, cy - (q[1] - P[1]) * k]; };
-    S.idx.seg.forEach(function (g) { if (Math.abs(g.a[0] - P[0]) > R * 1.5 || Math.abs(g.a[1] - P[1]) > R * 1.5) return; ada = true; var r = S.idx.ruas[g.id] || {}, a = f(g.a), b = f(g.b);
-      c.strokeStyle = g.id === o.rid ? (r.w2 ? '#DC2626' : '#F97316') : r.w2 ? '#6B7280' : '#B8BEC8'; c.lineWidth = g.id === o.rid ? 4 : 3; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); });
+    var inIjd = diIjd(o), ikA = o.ijd && o.ijd.k != null ? o.ijd.k : -1;   /* v6.65 butir 9 */
+    S.idx.seg.forEach(function (g) { if (Math.abs(g.a[0] - P[0]) > R * 1.5 || Math.abs(g.a[1] - P[1]) > R * 1.5) return; ada = true; var r = S.idx.ruas[g.id] || {}, a = f(g.a), b = f(g.b), sor = !inIjd && g.id === o.rid;
+      c.strokeStyle = sor ? (r.w2 ? '#DC2626' : '#F97316') : r.w2 ? '#6B7280' : '#B8BEC8'; c.lineWidth = sor ? 4 : 3; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); });
+    if (S.idx.ijdSeg) { c.lineCap = 'round'; [0, 1].forEach(function (lap) { S.idx.ijdSeg.forEach(function (g) { if (Math.abs(g.a[0] - P[0]) > R * 1.5 || Math.abs(g.a[1] - P[1]) > R * 1.5) return; var akt = g.ijd === ikA; if ((lap === 0) === akt) return; ada = true; var a = f(g.a), b = f(g.b);
+      if (akt) { c.strokeStyle = '#fff'; c.lineWidth = Math.max(6, s / 30); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+      c.strokeStyle = akt ? '#7E22CE' : '#C4B5FD'; c.lineWidth = akt ? Math.max(4, s / 45) : 3; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }); }); }
     if (o.diAtas) { var j = f(xy(o.diAtas.lat, o.diAtas.lon)); c.fillStyle = '#2563EB'; c.beginPath(); c.arc(j[0], j[1], 5, 0, 7); c.fill(); } }
   c.restore();
   if (o.lat) { var rt = Math.max(5, s / 20);
