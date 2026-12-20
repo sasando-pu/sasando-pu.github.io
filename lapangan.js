@@ -247,8 +247,8 @@ function lMasuk(pesan) {   /* v6.16 E: email dulu → PIN atau OTP → profil da
   if ($('lLagi')) $('lLagi').onclick = function () { if (kunci) { LS.removeItem('lapKunci'); muatProfil(); return; } $('lForm').classList.remove('hide'); this.parentNode.classList.add('hide'); $('lE').value = AK.email; $('lLanjut').click(); };
   if ($('lLain')) $('lLain').onclick = function () { $('lForm').classList.remove('hide'); this.closest('.kartu').classList.add('hide'); $('lE').value = ''; $('lE').focus(); };
   $('lSambung').onclick = function () { location.href = 'index.html?menu=lapangan&lapauto=' + (AWAL || 'kamera'); };   /* v6.6 B1 */
-  if (lewatBatas() && $('lTanpa')) { $('lTanpa').style.display = 'none'; }   /* v6.17 D: tanpa email dihentikan */
-  $('lTanpa').onclick = function () { if (lewatBatas()) return toast('Masuk tanpa email sudah dihentikan sejak ' + BATAS_EMAIL_TEKS + '.', 6000); var b = this; sibuk(b, 'Memproses…');
+  if (lewatBatas() && $('lTanpa')) { $('lTanpa').textContent = '🔒 Masuk akun lama (lalu tautkan email)'; }   /* v6.60 butir 2: tidak diputus; masuk ke layar kunci */
+  $('lTanpa').onclick = function () { var b = this; sibuk(b, 'Memproses…');
     api({ api: 'masuk_langsung', nama: 'Tim Lapangan', jenis: 'Lainnya', instansi: 'Lapangan', email: '' }).then(function (o) { simpanTok(o.t); muatProfil(); }).catch(function (x) { sibuk(b); toast('Gagal masuk: ' + esc(x.message), 6000); }); };
   var kirimOtp = function () { var b = $('lMasuk'); sibuk(b, 'Mengirim kode…');
     api({ api: 'kode', email: em() }).then(function () { sibuk(b); b.textContent = '↻ Kirim ulang kode'; $('lPin').classList.add('hide'); $('lOtp').classList.remove('hide'); $('lK').focus(); toast('Kode dikirim ke ' + esc(em()), 5000); })
@@ -281,6 +281,15 @@ function aturPin(punya) { var p = prompt(punya ? 'PIN baru (4–6 angka). Kosong
   if (p && prompt('Ulangi PIN:', '') !== p) { toast('PIN tidak sama.', 4000); return; }
   api({ api: 'pinAtur', t: S.t, pin: p, hapus: p ? '' : 1 }).then(function (o) { S.prof.punyaPin = o.punyaPin; LS.setItem('lapProf', JSON.stringify(S.prof)); toast(o.punyaPin ? '✓ PIN tersimpan – lain kali masuk cukup email + PIN.' : 'PIN dihapus.', 5000); if (S.mode === 'kamera') ingatAkunKam(); else if (typeof lMenu === 'function') lMenu(); }).catch(function (x) { toast(esc(x.message), 6000); }); }
 /* v6.17 C: akun tanpa email → kaitkan ke email (OTP) + PIN; foto lama dipindah ke akun email */
+/* v6.60 butir 2: layar kunci – akun tanpa email TIDAK diputus, tetapi seluruh fitur (kamera, jelajah, foto, masukan, unduh data) ditutup sampai email berhasil ditautkan */
+function layarKunci() {
+  var h = $('bKembali'); if (h) h.classList.add('hide');
+  app.innerHTML = '<div class="kartu" style="border:2px solid #F59E0B;background:#FFFBEB;color:#78350F"><h2>🔒 Fitur ditutup sementara</h2><div class="note" style="color:#78350F">Mulai ' + BATAS_EMAIL_TEKS.replace('31 Desember 2026', '1 Januari 2027') + ' akun harus memakai email. Akun Anda <b>tidak dihapus</b>: foto dan riwayat lama tetap aman dan ikut pindah. Tautkan email Anda (kode 6 angka dikirim ke email) agar Kamera, Jelajah, dan fitur lain terbuka kembali.</div><button class="btn lebar" id="wKait" style="margin-top:10px">✉ Tautkan email &amp; buat PIN</button><button class="btn o lebar" id="wKel" style="margin-top:6px">Keluar</button></div>';
+  $('wKait').onclick = kaitkanEmail;
+  $('wKel').onclick = function () { LS.removeItem('lapTok'); LS.removeItem('lapProf'); LS.removeItem('lapKunci'); S.t = ''; lMasuk(); };
+}
+/* offline: profil tersimpan dari sebelum batas tetap dikunci setelah batas (kecuali grace admin → batasMs = 0) */
+function terkunciOffline(p) { return !!(p && p.tingkat === 'langsung' && p.batasMs && Date.now() >= p.batasMs); }
 function kaitkanEmail() { if (!navigator.onLine) return toast('Perlu sinyal untuk mengaitkan email.', 4000);
   var P = S.prof || {}, nm = P.nama === 'Tim Lapangan' ? '' : P.nama, ins = P.instansi === 'Lapangan' ? '' : P.instansi;
   var email = (prompt('Email Anda (kode OTP dikirim ke sini):', '') || '').trim().toLowerCase(); if (!email) return;
@@ -299,10 +308,10 @@ function lewatBatas() { return Date.now() >= BATAS_EMAIL.getTime(); }
 function tandaiModeLap(o) { if (o && (o.tingkat === 'lapangan' || o.tingkat === 'langsung')) LS.setItem('lapMode', '1'); else if (o && o.tingkat === 'penuh') LS.removeItem('lapMode'); }   /* v6.17 A: peluncur langsung ke Lapangan */
 function layarMuat(t) { return '<div class="muatP"><img src="icon-192-v3.png" alt=""><b>SASANDO</b><span>Sistem Analisis &amp; Sandingan Data Operasional</span><span>Satker Pelaksanaan Jalan Nasional</span><span>Wilayah II Provinsi NTT</span><i></i><small>' + t + '</small></div>'; }   /* v6.21: layar muat seperti SASANDO utama */
 function muatProfil(diam) { if (!diam) app.innerHTML = layarMuat('Memeriksa akun…');
-  api({ api: 'cek', t: S.t, ua: navigator.userAgent.slice(0, 60) }).then(function (o) { if (o.wajib) { S.prof = o; if (diam) layar('menu'); app.innerHTML = '<div class="kartu"><h2>Wajib email</h2><div class="note">Masuk tanpa email dihentikan sejak ' + BATAS_EMAIL_TEKS + '. Kaitkan akun ini ke email Anda untuk melanjutkan – foto lama tetap ikut.</div><button class="btn lebar" id="wKait">✉ Kaitkan ke email & PIN</button></div>'; $('wKait').onclick = kaitkanEmail; return; } S.prof = o; LS.setItem('lapProf', JSON.stringify(o)); tandaiModeLap(o); if (o.tingkat === 'lapangan' && o.email) simpanAkun(o); $('hdrU').textContent = o.nama + (o.tingkat === 'penuh' ? ' · akun SASANDO' : o.instansi ? ' · ' + o.instansi : ''); muatSetel(); if (diam) { kirimAntre(); ingatAkunKam(); } else lanjutAwal(); })
+  api({ api: 'cek', t: S.t, ua: navigator.userAgent.slice(0, 60) }).then(function (o) { if (o.wajib) { S.prof = o; if (diam) layar('menu'); layarKunci(); return; } S.prof = o; LS.setItem('lapProf', JSON.stringify(o)); tandaiModeLap(o); if (o.tingkat === 'lapangan' && o.email) simpanAkun(o); $('hdrU').textContent = o.nama + (o.tingkat === 'penuh' ? ' · akun SASANDO' : o.instansi ? ' · ' + o.instansi : ''); muatSetel(); if (diam) { kirimAntre(); ingatAkunKam(); } else lanjutAwal(); })
     .catch(function (e) { if (/LOGIN/.test(e.message)) { LS.removeItem('lapTok'); S.t = ''; if (diam) layar('masuk'); return lMasuk({ t: 'Sesi lapangan berakhir. Bila Anda sudah login di SASANDO, ketuk “Sambungkan akun SASANDO”.', sambung: 1 }); }
       if (diam) { $('hdrU').textContent = (S.prof && S.prof.nama || '') + ' · offline'; return; }
-      var p = null; try { p = JSON.parse(LS.getItem('lapProf') || 'null'); } catch (er) { } if (p) { S.prof = p; $('hdrU').textContent = p.nama + ' · offline'; lanjutAwal(); } else lMasuk({ t: 'Tidak bisa menghubungi SASANDO: ' + esc(e.message) }); }); }
+      var p = null; try { p = JSON.parse(LS.getItem('lapProf') || 'null'); } catch (er) { } if (p && terkunciOffline(p)) { S.prof = p; return layarKunci(); } if (p) { S.prof = p; $('hdrU').textContent = p.nama + ' · offline'; lanjutAwal(); } else lMasuk({ t: 'Tidak bisa menghubungi SASANDO: ' + esc(e.message) }); }); }
 /* v6.32 + v6.49: pengingat akun lapangan yang belum terkoneksi email (hitung mundur H-N menuju 1 Jan 2027) dan/atau belum buat PIN */
 function statusIngatAkun() {
   var P = S.prof; if (!P || P.tingkat === 'penuh') return null;
@@ -311,7 +320,7 @@ function statusIngatAkun() {
   if (noEm) {
     var sisa = Math.max(0, Math.ceil((BATAS_EMAIL.getTime() - Date.now()) / 86400000));
     var tag = sisa > 0 ? ' (H-' + sisa + ' menuju 1 Jan 2027)' : ' (Batas terlewati)';
-    return { jenis: 'email', sisa: sisa, judul: 'Wajib kaitkan email' + tag, teks: 'Masuk tanpa email dihentikan mulai 1 Jan 2027. Kaitkan email & buat PIN sekarang agar foto & riwayat Anda tetap aman.', tbl: '✉ Kaitkan Email Sekarang', aksi: kaitkanEmail };
+    return { jenis: 'email', sisa: sisa, judul: 'Wajib kaitkan email' + tag, teks: 'Mulai 1 Jan 2027 semua fitur ditutup sampai email dikaitkan (akun tidak dihapus). Kaitkan email & buat PIN sekarang agar foto & riwayat Anda tetap aman.', tbl: '✉ Kaitkan Email Sekarang', aksi: kaitkanEmail };
   }
   return { jenis: 'pin', judul: 'Akun belum punya PIN masuk cepat', teks: 'Buat PIN 4–6 angka agar bisa masuk cepat tanpa menunggu kode OTP email.', tbl: '🔑 Buat PIN', aksi: function () { aturPin(false); } };
 }
@@ -1318,6 +1327,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/.test(API)) { app.innerHTML = '<div class="kartu msg err">Alamat SASANDO belum diisi di config.js.</div>'; return; }
   S.t = S.t || LS.getItem('lapTok') || ''; var simpan = null; try { simpan = JSON.parse(LS.getItem('lapProf') || 'null'); } catch (e) { }
   if (S.t && LS.getItem('lapKunci')) lMasuk();
+  else if (S.t && simpan && terkunciOffline(simpan)) { S.prof = simpan; layarKunci(); muatProfil(true); }
   else if (S.t && simpan && !simpan.wajib && !q.t) { S.prof = simpan; $('hdrU').textContent = simpan.nama || ''; var lm = ''; try { lm = sessionStorage.getItem('lapMode') || ''; } catch (e) { } AWAL = AWAL || (/^(kamera|jelajah|menu)$/.test(lm) ? lm : 'kamera'); lanjutAwal(); muatProfil(true); }   /* v6.40: pulihkan mode terakhir bila reload */
   else if (S.t) muatProfil(); else lMasuk();
   /* v6.41: tombol Back Android (3-tombol navigasi, mis. Samsung A06) tidak langsung menutup SASANDO Lapangan */
