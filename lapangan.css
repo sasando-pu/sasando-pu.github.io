@@ -280,3 +280,16 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 .mskf{position:relative;display:inline-block}.mskf img{width:78px;height:78px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1}
 .mskf button{position:absolute;top:-7px;right:-7px;width:26px;height:26px;border-radius:50%;border:0;background:#b91c1c;color:#fff;font-size:14px;line-height:1}
 .mskb{border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin-top:8px;background:#fafcff;color:#1e293b}.mskj{margin-top:6px;padding:6px 8px;border-left:3px solid #16a34a;background:#f0fdf4;border-radius:6px;font-size:13px;color:#14532d}
+
+/* v6.62 butir 7: tombol progres cepat 0·50·100 (25/75 kecil) di atas bilah zoom/mode */
+#kProg{position:absolute;left:10px;right:10px;bottom:calc(140px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:6px;z-index:5;pointer-events:none}
+#kProg>*{pointer-events:auto}
+#kProg button{border:1px solid rgba(255,255,255,.35);background:rgba(20,39,74,.88);color:#fff;font:700 13px system-ui;border-radius:20px}
+#kProg button.pg{min-width:62px;height:44px;font-size:16px}
+#kProg .pgS{display:flex;gap:4px}
+#kProg .pgS button{min-width:40px;height:34px;font-size:12px;font-weight:600}
+#kProg button.pgM{min-width:46px;height:34px;font-size:11px;font-weight:600;background:rgba(0,0,0,.55)}
+#kProg button.pgM.on{background:#16a34a;border-color:#86EFAC}
+#kProg button.on{background:#F2C14E;color:#14274A;border-color:#F2C14E}
+#kam.rek #kProg{display:none}
+@media (orientation:landscape) and (max-height:560px){#kProg{left:12px;right:auto;bottom:calc(52px + env(safe-area-inset-bottom));justify-content:flex-start}}
