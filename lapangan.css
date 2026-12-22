@@ -314,3 +314,80 @@ label.rb{font-weight:normal;display:flex;gap:8px;align-items:center;margin:5px 0
 #kPal #kProg .pgS button{min-width:46px;height:44px}
 #kPal #kProg button.pgM{height:44px;min-width:52px}
 @media (orientation:landscape) and (max-height:560px){#kBar{left:12px;right:auto;bottom:calc(10px + env(safe-area-inset-bottom))}#kPal{left:12px;right:auto;bottom:calc(56px + env(safe-area-inset-bottom));justify-content:flex-start}}
+
+/* ===== v7.00 ===== */
+/* butir 66: formulir di dalam aplikasi */
+#fDlg{position:fixed;inset:0;z-index:260;background:rgba(15,23,42,.62);display:flex;align-items:flex-end;justify-content:center;overflow:auto}
+.fKartu{background:#fff;color:#1e293b;width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.3)}
+.fKartu .btn{margin-top:10px;min-height:46px}.fKartu .fPin{letter-spacing:6px;font-size:20px;text-align:center}.fKartu .msg{margin-top:10px}
+@media (min-width:640px){#fDlg{align-items:center}.fKartu{border-radius:16px}}
+/* butir 64 */
+#kCapK{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(196px + env(safe-area-inset-bottom));z-index:8;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#F2C14E;color:#14274A;font:700 13px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:92%}
+/* butir 65 */
+#jelCtrl{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);direction:rtl;gap:8px;top:126px;pointer-events:none}#jelCtrl>*{pointer-events:auto}
+#jelCtrl .jBtn,#jelCtrl .jKamBtn{width:44px;height:44px}
+/* butir 69 */
+#jLapisBox input{width:20px;height:20px;padding:0;margin:0;flex:0 0 auto}#jLapisBox label{min-height:44px;font-size:14px;font-weight:normal;margin:0}
+
+/* ===== v7.00: ikon garis, menu, kamera, dan pencarian (butir 57, 70, 74, 75, 76) ===== */
+.ik{width:22px;height:22px;flex:none;vertical-align:-5px}
+.ik.b{width:34px;height:34px;vertical-align:middle}
+.btn .ik{width:20px;height:20px;vertical-align:-4px}
+h2 .ik{width:22px;height:22px;color:#1F3864}
+#jelCtrl .jBtn .ik{width:22px;height:22px;vertical-align:0}
+#jelCtrl .jBtn#jRek.rek{background:#DC2626;color:#fff;border-color:#fff}
+.ikTj{display:block;width:34px;height:34px;color:#DC2626}.ikTj .ik{width:34px;height:34px;fill:#fff;stroke-width:2.2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.mAtas{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 2px 10px;color:#1F3864;font-size:16px}
+.mAtas span{color:#475569;font-size:14px;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu.besar .btn{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:20px;padding:20px 8px}
+.menu.besar .btn .ik{width:40px;height:40px}.menu.besar .btn small{font-size:12px;font-weight:400;opacity:.85}
+.mStat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.mStat button{min-height:56px;border:1px solid #CBD5E1;border-left-width:4px;border-radius:8px;background:#fff;padding:6px 8px;text-align:left;font:inherit;color:#14274A;min-width:0}
+.mStat b{display:block;font-size:16px;line-height:1.25;overflow-wrap:anywhere}.mStat span{display:block;font-size:12px;color:#475569}
+.mStat .hijau{border-left-color:#16A34A}.mStat .kuning{border-left-color:#F2C14E}.mStat .merah{border-left-color:#DC2626}.mStat .abu{border-left-color:#94A3B8}
+.kartu.ingat{border:1px solid #F2C14E;border-left-width:4px}.kartu.ingat .btn{margin-top:10px}
+.lebar{width:100%}
+.mList{display:flex;flex-direction:column}.kartu.mList{padding:4px 14px}
+.mList button{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 0;border:0;border-bottom:1px solid #E5E7EB;background:none;color:#14274A;font:inherit;font-size:16px;text-align:left;width:100%}
+.mList button:last-child{border-bottom:0}.mList .ik{color:#1F3864}.mList small{display:block;font-size:12px;color:#64748B}
+.mAtur summary{font-weight:700;color:#1F3864;min-height:32px;display:flex;align-items:center;cursor:pointer;font-size:16px}
+.galeri .fs .ik.b{color:#64748B}.galeri .fs.vid{background:#14274A}.galeri .fs.vid .ik{color:#F2C14E}
+.tjK{display:flex;flex-direction:column}.tjK #tjL{overflow:auto;min-height:120px}
+.tjH button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#14274A}
+#tjQ{width:100%;font-size:16px;min-height:48px;margin:0 0 8px;box-sizing:border-box}
+.tjS{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;flex:none}
+.tjS button{flex:none;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid #CBD5E1;background:#fff;color:#14274A;font:inherit;font-size:14px}
+.tjS button.on{background:#1F3864;color:#fff;border-color:#1F3864}
+.tjI{display:flex;align-items:center;gap:8px;padding:8px 0;cursor:default}.tjI>div{flex:1;min-width:0}.tjI b{font-size:14px;color:#14274A;overflow-wrap:anywhere}.tjI small{font-size:12px}
+.tjIk{color:#1F3864;flex:none}
+.tjI button{flex:none;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #1F3864;background:#fff;color:#1F3864;font:inherit;font-size:14px;font-weight:700}
+.tjI .tjRu{background:#1F3864;color:#F2C14E}
+#kamAtas{gap:6px;flex-wrap:nowrap}#kamAtas .kSt{flex:1;min-width:0;line-height:1.25}#kamAtas .kSt small{display:block}
+#kamAtas button,#kam.and #kamAtas button,#kam.r90 #kamAtas button,#kam.r270 #kamAtas button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#kamAtas #kArahT{font-size:12px;line-height:1.1;text-align:center}
+#kBar .kb{height:44px;border-radius:22px;min-width:56px;padding:0 12px;font-size:14px;font-weight:700}
+#kBar .kb.bl{min-width:44px;width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}#kBar .kb.hide{display:none}
+#kBar.sembunyi{visibility:hidden}
+#kPal{bottom:calc(98px + env(safe-area-inset-bottom));align-items:center;gap:6px}
+#kPal .kPx{width:44px;height:44px;padding:0;border-radius:50%;flex:none;display:inline-flex;color:#fff}
+#kPal #kPkt{display:none;flex:1;min-width:0;max-width:420px}#kPal #kPkt select{width:100%;min-height:44px;border-radius:22px;border:0;padding:0 14px;background:#fff;color:#14274A;font-size:14px}
+#toast{top:calc(64px + env(safe-area-inset-top));bottom:auto}
+@media (max-width:374px){#kBar{gap:4px;left:6px;right:6px}#kBar .kb{min-width:44px;padding:0 9px;font-size:12px}#kamAtas{gap:4px;padding-left:6px;padding-right:6px}#kamAtas #kGps{font-size:12px}}
+@media (orientation:landscape) and (max-height:560px){#kPal{left:12px;right:auto;bottom:calc(10px + env(safe-area-inset-bottom))}#kam #kamInfo{bottom:calc(64px + env(safe-area-inset-bottom))}#kam.rek #kBar{bottom:calc(10px + env(safe-area-inset-bottom))}}
+#kam:not(.swap) #kv{position:absolute;left:0;top:0;width:100%;flex:none}
+#kam #kamInfo{top:calc(62px + env(safe-area-inset-top))!important;padding:3px 10px!important;height:26px;box-sizing:border-box;display:none;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#kam:not(.mendatar):not(.swap) #kamInfo.perlu{display:block}
+#kam #kamInfo .sta,#kam #kamInfo .ru,#kam #kamInfo .ket2{display:none}#kam #kamInfo .jb{font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis}
+#kam #kamInfo.jauh .ru{display:block;font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis}#kam #kamInfo.jauh .jb{display:none}
+#kGps.g-hijau,#kGps.g-kuning,#kGps.g-merah{display:inline-block}
+#kamAtas small{font-size:12px;opacity:1}
+header button,#bKembali,#jX,#jTj{min-height:44px;min-width:44px}
+#jelPanel .bar button{min-height:44px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+#jSheetBtn{min-height:44px}.jSheetBar,#jelPanel #jG{font-size:12px}
+.galeri button{min-width:44px;min-height:44px}.galeri figcaption,.galeri figcaption *{font-size:12px!important}
+.btn{min-height:44px}
+#mIzin .btn{min-height:44px;font-size:14px!important}
+.mAtas b{white-space:nowrap}
+.grid2 small,label small{font-size:12px}
+#kIngat{display:flex!important;align-items:center;gap:8px;padding:6px 8px 6px 12px!important;flex-direction:row!important}#kIngat .kiT{flex:1;min-width:0}#kIngat .kiT b{font-size:14px;line-height:1.3;display:block}#kIngat button{min-height:44px;min-width:44px;flex:none;font-size:14px}
+#toast{width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}
