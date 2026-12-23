@@ -391,3 +391,18 @@ header button,#bKembali,#jX,#jTj{min-height:44px;min-width:44px}
 .grid2 small,label small{font-size:12px}
 #kIngat{display:flex!important;align-items:center;gap:8px;padding:6px 8px 6px 12px!important;flex-direction:row!important}#kIngat .kiT{flex:1;min-width:0}#kIngat .kiT b{font-size:14px;line-height:1.3;display:block}#kIngat button{min-height:44px;min-width:44px;flex:none;font-size:14px}
 #toast{width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}
+
+/* v7.01: logo rinci di kepala, peta kamera Jalan/Satelit, memilih banyak foto, antrean WiFi */
+#hdr img{box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+#kam.swap #kOv{display:none!important}#kamPeta .leaflet-bottom{bottom:calc(150px + env(safe-area-inset-bottom))}   /* cap tidak menutupi peta besar; keterangan warna di atas baris tombol */
+#kPetaJ{position:absolute;left:12px;top:calc(64px + env(safe-area-inset-top));z-index:1001;display:flex;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#kPetaJ button{min-width:72px;min-height:44px;border:0;background:#fff;color:#14274A;font:600 14px/1 inherit;font-family:inherit;padding:0 12px}#kPetaJ button.on{background:#14274A;color:#fff}
+.kirimP:empty{display:none}
+.kartu.tungguW{border:1px solid #93C5FD;border-left:4px solid #2E75B6}.kartu.tungguW b{display:flex;align-items:center;gap:6px;color:#14274A}.kartu.tungguW .btn{margin-top:10px}
+.plBar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.plBar .btn{flex:1;min-height:44px;padding:8px 12px;font-size:14px}
+.plTgl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 0;min-height:28px;font-size:14px;color:#14274A}.plTgl .btn{min-height:44px;padding:6px 10px;font-size:13px}
+.galeri.pilih figure{-webkit-user-select:none;user-select:none}.galeri.pilih figure.on img,.galeri.pilih figure.on .fs{outline:3px solid #DC2626;outline-offset:-3px;opacity:.75}
+.plC{position:absolute;top:6px;left:6px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}.plC .ik{width:18px;height:18px;color:#fff;opacity:0}
+.galeri figure.on .plC{background:#DC2626}.galeri figure.on .plC .ik{opacity:1}
+#plKaki{position:sticky;bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff 30%);padding:16px 0 calc(8px + env(safe-area-inset-bottom));margin-top:8px}#plKaki .btn{width:100%;min-height:48px;background:#B91C1C}
+label small{display:block;color:#475569;font-weight:400}
