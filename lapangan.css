@@ -409,3 +409,14 @@ label small{display:block;color:#475569;font-weight:400}
 /* v7.02: bantuan offline */
 #btL{max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
 .btT{border-bottom:1px solid var(--line,#D9DEE7);padding:4px 0}.btT summary{cursor:pointer;font-weight:600;padding:10px 0;line-height:1.4}.btT p{margin:0 0 6px;line-height:1.5}.btT ul{margin:0 0 10px;padding-left:20px;line-height:1.5}
+/* v7.04 butir 36, 38 */
+#toast.jel{left:10px;right:76px;width:auto;max-width:none;transform:none;top:calc(130px + env(safe-area-inset-top))}
+#jelPanel #jG{white-space:normal;line-height:1.25}#jelPanel #jG #jA{display:block}#jelPanel #jG #jA:empty{display:none}
+#kPal #kProg{flex-direction:column;flex-wrap:nowrap;align-items:stretch;border-radius:18px;max-height:min(52vh,340px);overflow:auto;flex:1;min-width:0;max-width:440px}
+#kPal #kGiat,#kPal #kPgB{min-width:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}#kPal #kPgB.hide{display:none}
+#kPal #kPgB{border-top:1px solid rgba(255,255,255,.22);padding-top:6px;margin-top:2px}
+#kPal #kProg button.gi{height:44px;padding:0 13px;font-size:14px;font-weight:600;border-radius:22px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#kPal #kProg button.gi.lain,#kPal #kProg button.gi.tanpa{background:rgba(0,0,0,.35);border-style:dashed}
+#kBar #kbP{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;max-width:168px}
+#kam #kamAtas #kIvl{font-size:14px;padding:0 3px;white-space:nowrap}
+#jDekat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
