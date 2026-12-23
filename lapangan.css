@@ -406,3 +406,6 @@ header button,#bKembali,#jX,#jTj{min-height:44px;min-width:44px}
 .galeri figure.on .plC{background:#DC2626}.galeri figure.on .plC .ik{opacity:1}
 #plKaki{position:sticky;bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff 30%);padding:16px 0 calc(8px + env(safe-area-inset-bottom));margin-top:8px}#plKaki .btn{width:100%;min-height:48px;background:#B91C1C}
 label small{display:block;color:#475569;font-weight:400}
+/* v7.02: bantuan offline */
+#btL{max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+.btT{border-bottom:1px solid var(--line,#D9DEE7);padding:4px 0}.btT summary{cursor:pointer;font-weight:600;padding:10px 0;line-height:1.4}.btT p{margin:0 0 6px;line-height:1.5}.btT ul{margin:0 0 10px;padding-left:20px;line-height:1.5}
