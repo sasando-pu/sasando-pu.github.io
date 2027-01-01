@@ -7,6 +7,9 @@
       "namespace": "android_app",
       "package_name": "id.sasandolapangan.app",
       "sha256_cert_fingerprints": [
+        "ED:00:C8:23:30:C8:92:2B:08:F2:7C:ED:E4:6C:E0:C7:C2:8E:BD:96:DF:0A:69:82:CD:8F:47:45:F2:D6:E8:84",
+        "84:30:10:54:67:76:F2:CB:71:43:8A:CF:A2:89:45:61:9B:92:74:05:31:53:A5:54:23:17:5C:D0:25:63:87:7A",
+        "CE:73:2C:BD:CA:84:BD:D7:06:1D:8C:31:32:5B:D3:17:7F:78:AA:39:58:2C:2D:AD:7B:0E:60:24:AB:62:73:65",
         "7F:52:48:D2:8C:F2:8A:A6:8D:5F:D8:97:B6:0A:3D:E3:11:D1:3F:10:34:2E:2C:1B:30:08:97:50:B0:C7:68:01"
       ]
     }
