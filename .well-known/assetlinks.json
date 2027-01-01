@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "id.sasandolapangan.app",
+      "sha256_cert_fingerprints": [
+        "7F:52:48:D2:8C:F2:8A:A6:8D:5F:D8:97:B6:0A:3D:E3:11:D1:3F:10:34:2E:2C:1B:30:08:97:50:B0:C7:68:01"
+      ]
+    }
+  }
+]
