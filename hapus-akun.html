@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hapus akun · Sasando Lapangan</title>
+<meta name="description" content="Menghapus akun Sasando Lapangan dan data yang terkait, tanpa memasang aplikasi.">
+<meta name="theme-color" content="#14274A">
+<link rel="icon" type="image/svg+xml" href="icon-tab.svg">
+<style>body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1F2937;background:#F3F6FB}header{background:#14274A;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:720px;margin:0 auto;padding:16px}section,.k{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:16px;margin:0 0 14px}h1{font-size:24px;line-height:1.3;margin:6px 0 4px;color:#14274A}h2{font-size:18px;margin:0 0 6px;color:#14274A}p{margin:0 0 10px}ul{margin:0 0 10px;padding-left:20px}table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid #E2E8F0}a{color:#1D4ED8}label{display:block;font-weight:600;margin:10px 0 4px}input{width:100%;box-sizing:border-box;font-size:16px;padding:12px;border:1px solid #94A3B8;border-radius:8px}button{width:100%;min-height:48px;margin-top:12px;font-size:16px;font-weight:700;border:0;border-radius:8px;background:#14274A;color:#fff}button.m{background:#B91C1C}button.o{background:#fff;color:#14274A;border:1px solid #14274A}button:disabled{opacity:.6}.hide{display:none}#pesan{padding:12px;border-radius:8px;margin-top:12px;background:#FEF2F2;color:#991B1B}#pesan.ok{background:#ECFDF5;color:#065F46}.n{color:#475569;font-size:14px}</style>
+</head>
+<body>
+<header><a href="lapangan.html">‹ Sasando Lapangan</a></header>
+<main>
+<h1>Hapus akun Sasando Lapangan</h1>
+<section><p><b>Dihapus:</b> akun, PIN, pengaturan, logo, semua video, serta foto yang menunggu atau ditolak.</p><p><b>Disimpan tanpa nama, email, dan instansi:</b> foto yang sudah diterima satker, dan isi masukan Anda.</p><p class="n">Berkas yang dihapus hilang permanen setelah sekitar 30 hari. Penghapusan akun tidak bisa dibatalkan. Rinciannya di <a href="privasi.html">kebijakan privasi</a>.</p></section>
+<div class="k">
+<div id="t1"><label for="e">Email akun</label><input id="e" type="email" inputmode="email" autocomplete="email" maxlength="120"><button id="b1">Kirim kode ke email</button></div>
+<div id="t2" class="hide"><p>Kode 6 angka dikirim ke <b id="et"></b>. Periksa juga folder spam.</p><label for="k">Kode 6 angka</label><input id="k" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><button id="b2">Periksa kode</button><button id="b0" class="o">Ganti email</button></div>
+<div id="t3" class="hide"><p>Email terbukti milik Anda. Ketik <b>HAPUS</b> untuk menghapus akun <b id="et2"></b>.</p><label for="y">Ketik HAPUS</label><input id="y" autocapitalize="characters" autocomplete="off" maxlength="5"><button id="b3" class="m">Hapus akun saya</button></div>
+<div id="pesan" class="hide" role="alert"></div>
+</div>
+<p class="n">Tidak bisa membuka email itu lagi, atau memakai akun SASANDO dari satker? Tulis ke <a href="mailto:pratamadevelopers@gmail.com">pratamadevelopers@gmail.com</a>.</p>
+</main>
+<script src="config.js"></script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, T = '', email = '';
+  function api(o) { return fetch(window.SASANDO_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }).then(function (x) { if (x.err) throw new Error(x.err); return x; }); }
+  function pesan(t, ok) { var p = $('pesan'); p.className = t ? (ok ? 'ok' : '') : 'hide'; p.textContent = t || ''; }
+  function tahap(n) { [1, 2, 3].forEach(function (i) { $('t' + i).classList.toggle('hide', i !== n); }); }
+  function sibuk(b, t) { if (t) { b.dataset.t = b.textContent; b.textContent = t; b.disabled = true; } else { b.textContent = b.dataset.t; b.disabled = false; } }
+  function salah(b) { return function (x) { sibuk(b); pesan(x instanceof TypeError ? 'Tidak bisa menghubungi server. Periksa sinyal lalu coba lagi.' : x.message); }; }
+  $('b1').onclick = function () { var b = this; email = $('e').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email)) return pesan('Alamat email belum benar.'); pesan(''); sibuk(b, 'Mengirim kode…');
+    api({ api: 'cekEmail', email: email }).then(function (o) { if (!o.terdaftar) throw new Error('Tidak ada akun Sasando Lapangan dengan email ini.'); return api({ api: 'kode', email: email }); }).then(function () { sibuk(b); $('et').textContent = $('et2').textContent = email; tahap(2); $('k').focus(); }).catch(salah(b)); };
+  $('b0').onclick = function () { pesan(''); tahap(1); };
+  $('b2').onclick = function () { var b = this, k = $('k').value.replace(/\D/g, ''); if (k.length !== 6) return pesan('Kode terdiri dari 6 angka.'); pesan(''); sibuk(b, 'Memeriksa…');
+    api({ api: 'verif', email: email, kode: k, ua: 'hapus-akun.html' }).then(function (o) { if (!o.t) throw new Error(o.pesan || 'Tidak ada akun Sasando Lapangan dengan email ini.'); T = o.t; sibuk(b); tahap(3); $('y').focus(); }).catch(salah(b)); };
+  function hapus() { return api({ api: 'hapusAkun', t: T, yakin: 'HAPUS' }).then(function (o) { if (!o.selesai) { pesan('Menghapus… tersisa ' + o.sisa + ' berkas. Jangan tutup halaman ini.', 1); return hapus(); } }); }
+  $('b3').onclick = function () { var b = this; if ($('y').value.trim().toUpperCase() !== 'HAPUS') return pesan('Ketik HAPUS dulu.'); pesan(''); sibuk(b, 'Menghapus…');
+    hapus().then(function () { T = ''; tahap(0); pesan('Akun ' + email + ' sudah dihapus.', 1); }).catch(salah(b)); };
+})();
+</script>
+</body>
+</html>

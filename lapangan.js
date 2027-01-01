@@ -377,13 +377,15 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 
 /* ---------- panduan pasang PWA (v4.71) */
 var BIP = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); BIP = e; var b = $('bPasang'); if (b) b.classList.remove('hide'); });
-function terpasang() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+/* v7.20 butir 3: dibuka dari aplikasi Play Store. Ditandai per tab (sessionStorage) karena localStorage dipakai bersama Chrome di HP yang sama */
+var PLAY = (function () { try { if (/[?&]app=play(&|$)/.test(location.search) || /^android-app:\/\/id\.sasandolapangan\.app/.test(document.referrer)) sessionStorage.setItem('lapPlay', '1'); return sessionStorage.getItem('lapPlay') === '1'; } catch (e) { return false; } })();
+function terpasang() { return PLAY || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
 function pasangSekarang() { if (!BIP) return; BIP.prompt(); BIP.userChoice.then(function () { BIP = null; }); }
-function panduanPasang() { var and = '<ol><li>Buka alamat ini di <b>Chrome</b>.</li><li>Ketuk <b>⋮</b> (kanan atas) › <b>Instal aplikasi</b> (bukan "Buat pintasan").</li><li>Ikon SASANDO muncul di layar utama; sekali ketuk terbuka layar penuh.</li></ol>',
+function panduanPasang() { var and = '<ol><li>Buka alamat ini di <b>Chrome</b>.</li><li>Ketuk <b>⋮</b> (kanan atas) › <b>Instal aplikasi</b> (bukan "Buat pintasan").</li><li>Ikon Sasando Lapangan muncul di layar utama; sekali ketuk terbuka layar penuh.</li></ol>',
     ios = '<ol><li>Buka alamat ini di <b>Safari</b>.</li><li>Ketuk <b>' + ik('bagi') + ' Bagikan</b> (bawah) › <b>Tambahkan ke Layar Utama</b> › Tambah.</li><li>Buka dari ikon SASANDO dan login sekali lagi (penyimpanan aplikasi layar utama terpisah dari Safari).</li></ol>';
   var pc = '<ol><li>Buka alamat ini di <b>Chrome</b> atau <b>Edge</b>.</li><li>Klik ikon <b>Instal</b> di ujung kanan bilah alamat.</li></ol>', andro = /Android/.test(navigator.userAgent);
   return '<details class="pasang"' + (IOS || andro ? ' open' : '') + '><summary>' + ik('hp') + ' Pasang SASANDO (seperti aplikasi)</summary><button class="btn k hide" id="bPasang">Pasang sekarang</button>' +
-    (IOS ? '<b>iPhone</b>' + ios : andro ? '<b>Android</b>' + and : '<b>PC / laptop</b>' + pc + '<b>Android</b>' + and + '<b>iPhone</b>' + ios) + '<div class="note">Ikon yang sama membuka aplikasi SASANDO utama dan SASANDO Lapangan.</div></details>'; }
+    (IOS ? '<b>iPhone</b>' + ios : andro ? '<b>Android</b>' + and : '<b>PC / laptop</b>' + pc + '<b>Android</b>' + and + '<b>iPhone</b>' + ios) + '<div class="note">Ikon dari halaman ini langsung membuka Sasando Lapangan.</div></details>'; }
 
 /* ---------- layar */
 function layar(m) { if (S.mode !== m) S.dari = S.mode || ''; plMulai(); S.mode = m; S._bukaT = Date.now(); if (m === 'antre' && !KIRIM) KV.ok = KV.sel = 0; formTutup(); setTimeout(toastLetak, 0); try { if (/^(kamera|jelajah|menu)$/.test(m)) sessionStorage.setItem('lapMode', m); } catch (e) { } $('bKembali').classList.toggle('hide', m === 'menu' || m === 'masuk');
@@ -392,10 +394,11 @@ function layar(m) { if (S.mode !== m) S.dari = S.mode || ''; plMulai(); S.mode =
 function lMasuk(pesan) {   /* v6.16 E: email dulu → PIN atau OTP → profil dari sheet (akun baru isi profil setelah OTP) */
   var AK = akunTerakhir(), kunci = !!(S.t && LS.getItem('lapKunci'));
   if (kunci) { var pf = null; try { pf = JSON.parse(LS.getItem('lapProf') || 'null'); } catch (e) { } if (pf) AK = { email: pf.email || (pf.tingkat === 'penuh' ? 'akun SASANDO' : ''), nama: pf.nama, instansi: pf.instansi }; }
-  app.innerHTML = '<div class="kartu"><h2>Masuk SASANDO Lapangan</h2>' + id3() + '<div class="note">Untuk kontraktor, konsultan, pemda & mitra: Kamera STA dan Mode Jelajah ruas jalan nasional PJN Wilayah II NTT.</div>' + (pesan ? '<div class="msg ' + (pesan.ok ? 'ok' : pesan.inf ? 'inf' : 'err') + '">' + pesan.t + '</div>' : '') +
+  app.innerHTML = '<div class="kartu"><h2>Masuk Sasando Lapangan</h2>' + id3() + '<div class="note">Untuk kontraktor, konsultan, pemda & mitra: Kamera STA dan Mode Jelajah ruas jalan nasional PJN Wilayah II NTT.</div>' + (pesan ? '<div class="msg ' + (pesan.ok ? 'ok' : pesan.inf ? 'inf' : 'err') + '">' + pesan.t + '</div>' : '') +
     (AK ? '<div class="kartu" style="margin:10px 0;background:#F3F6FB"><b>Masuk lagi sebagai</b><div style="font-size:16px;margin:4px 0">' + esc(AK.nama || AK.email) + (AK.instansi ? ' · ' + esc(AK.instansi) : '') + '</div><div class="note">' + esc(AK.email) + '</div>' +
       '<button class="btn lebar" id="lLagi">' + (kunci ? '▶ Masuk lagi (1 ketuk)' : 'Lanjut') + '</button><div class="note" style="text-align:center"><a id="lLain">Pakai akun lain</a></div></div>' : '') +
     '<div id="lForm"' + (AK ? ' class="hide"' : '') + '>' +
+    '<div id="lGoogle" class="hide"></div>' +
     '<div class="note" style="margin:10px 0 6px;text-align:center">— masuk / daftar dengan email —</div>' +
     '<label>Email aktif</label><input id="lE" type="email" autocomplete="email" inputmode="email" value="' + esc(AK && !kunci ? AK.email : '') + '">' +
     '<button class="btn lebar" id="lLanjut">Lanjut</button>' +
@@ -407,9 +410,10 @@ function lMasuk(pesan) {   /* v6.16 E: email dulu → PIN atau OTP → profil da
     '<label>Nama lengkap</label><input id="lN" autocomplete="name"><label>Jenis</label><select id="lJ">' + JENIS.map(function (j) { return '<option>' + j + '</option>'; }).join('') + '</select>' +
     '<label>Perusahaan / instansi</label><input id="lI" autocomplete="organization"><button class="btn lebar" id="lSimpan">Simpan &amp; masuk</button></div>' +
     '<div class="note" style="margin:14px 0 6px;text-align:center">— atau —</div>' +
-    '<button class="btn o lebar" id="lSambung">' + ik('surat') + ' Sambungkan akun SASANDO</button><div class="note" style="text-align:center">Untuk pegawai/PPK yang sudah login di aplikasi SASANDO. <a href="index.html?utama=1">Buka SASANDO utama</a></div>' +
-    '<button class="btn o lebar" id="lTanpa" style="margin-top:8px">Langsung Pakai (Tanpa Isi Data)</button></div></div>' +
-    (terpasang() ? '' : '<div class="kartu">' + panduanPasang() + '</div>');
+    '<button class="btn o lebar" id="lSambung">' + ik('surat') + ' Sambungkan akun SASANDO</button><div class="note" style="text-align:center">Untuk pegawai/PPK yang sudah login di aplikasi SASANDO.' + (PLAY ? '' : ' <a href="index.html?utama=1">Buka SASANDO utama</a>') + '</div>' +
+    (PLAY ? '' : '<button class="btn o lebar" id="lTanpa" style="margin-top:8px">Langsung Pakai (Tanpa Isi Data)</button>') + '</div></div>' +
+    (terpasang() ? '' : '<div class="kartu">' + panduanPasang() + '</div>') +
+    '<div class="kakiH"><a href="privasi.html">Kebijakan privasi</a><a href="hapus-akun.html">Hapus akun</a></div>';
   if ($('bPasang')) $('bPasang').onclick = pasangSekarang;
   var UA = function () { return (navigator.userAgent.match(/\(([^)]+)\)/) || ['', ''])[1]; }, em = function () { return $('lE').value.trim().toLowerCase(); }, TIKET = '';
   var berhasil = function (o, cara) { if (!o.t) { toast(esc(o.pesan || 'Belum bisa masuk.'), 6000); return; }
@@ -420,10 +424,11 @@ function lMasuk(pesan) {   /* v6.16 E: email dulu → PIN atau OTP → profil da
   if ($('lLagi')) $('lLagi').onclick = function () { if (kunci) { LS.removeItem('lapKunci'); muatProfil(); return; } $('lForm').classList.remove('hide'); this.parentNode.classList.add('hide'); $('lE').value = AK.email; $('lLanjut').click(); };
   if ($('lLain')) $('lLain').onclick = function () { $('lForm').classList.remove('hide'); this.closest('.kartu').classList.add('hide'); $('lE').value = ''; $('lE').focus(); };
   $('lSambung').onclick = function () { location.href = 'index.html?menu=lapangan&lapauto=' + (AWAL || 'kamera'); };   /* v6.6 B1 */
-  var tandaKunci = function () { if ($('lTanpa')) $('lTanpa').textContent = lewatBatas() ? '' + ik('kunci') + ' Masuk akun lama (lalu tautkan email)' : teksTanpa; }, teksTanpa = $('lTanpa') ? $('lTanpa').textContent : '';
-  tandaKunci(); if (navigator.onLine) api({ api: 'batas' }).then(function (o) { catatBatas(o.batasMs); tandaKunci(); }).catch(function (e) { console.warn('batas email', e); });   /* v6.60 butir 2: tidak diputus; masuk ke layar kunci */
-  $('lTanpa').onclick = function () { var b = this; sibuk(b, 'Memproses…');
+  var tandaKunci = function () { if ($('lTanpa')) $('lTanpa').innerHTML = lewatBatas() ? '' + ik('kunci') + ' Masuk akun lama (lalu tautkan email)' : teksTanpa; }, teksTanpa = $('lTanpa') ? $('lTanpa').textContent : '';
+  tandaKunci(); if (navigator.onLine) api({ api: 'batas' }).then(function (o) { catatBatas(o.batasMs); tandaKunci(); googlePasang(o.gid, UA, function (g) { if (g.perluProfil) profilBaru(g); else berhasil(g, 'google'); }); }).catch(function (e) { console.warn('batas email', e); });   /* v6.60 butir 2: tidak diputus; masuk ke layar kunci */
+  if ($('lTanpa')) $('lTanpa').onclick = function () { var b = this; sibuk(b, 'Memproses…');
     api({ api: 'masuk_langsung', nama: 'Tim Lapangan', jenis: 'Lainnya', instansi: 'Lapangan', email: '' }).then(function (o) { simpanTok(o.t); muatProfil(); }).catch(function (x) { sibuk(b); toast('Gagal masuk: ' + esc(x.message), 6000); }); };
+  var profilBaru = function (o) { TIKET = o.tiket; if (o.jenis) $('lJ').innerHTML = o.jenis.map(function (j) { return '<option>' + esc(j) + '</option>'; }).join(''); if (o.email) $('lE').value = o.email; $('lE').readOnly = true; if (o.nama) $('lN').value = o.nama; ['lPilih', 'lOtp', 'lPin', 'lLanjut', 'lGoogle'].forEach(function (x) { $(x).classList.add('hide'); }); $('lProf').classList.remove('hide'); $(o.nama ? 'lI' : 'lN').focus(); };
   var kirimOtp = function () { var b = $('lMasuk'); sibuk(b, 'Mengirim kode…');
     api({ api: 'kode', email: em() }).then(function () { sibuk(b); b.textContent = '↻ Kirim ulang kode'; $('lPin').classList.add('hide'); $('lOtp').classList.remove('hide'); $('lK').focus(); toast('Kode dikirim ke ' + esc(em()), 5000); })
       .catch(function (x) { sibuk(b); toast(esc(x.message), 6000); }); };
@@ -440,12 +445,25 @@ function lMasuk(pesan) {   /* v6.16 E: email dulu → PIN atau OTP → profil da
     api({ api: 'pinMasuk', email: em(), pin: p, ua: UA() }).then(function (o) { berhasil(o, 'pin'); }).catch(function (x) { sibuk(b); $('lP').value = ''; toast(esc(x.message), 6000); if (/terkunci/.test(x.message)) { $('lPinB').classList.add('hide'); $('lPin').classList.add('hide'); } }); };
   $('lVerif').onclick = function () { var b = this, k = $('lK').value.replace(/\D/g, ''); if (k.length !== 6) { toast('Kode harus 6 digit.', 3000); return; } sibuk(b, 'Memeriksa…');
     api({ api: 'verif', email: em(), kode: k, ua: UA() }).then(function (o) { sibuk(b);
-      if (o.perluProfil) { TIKET = o.tiket; if (o.jenis) $('lJ').innerHTML = o.jenis.map(function (j) { return '<option>' + esc(j) + '</option>'; }).join(''); ['lPilih', 'lOtp'].forEach(function (x) { $(x).classList.add('hide'); }); $('lProf').classList.remove('hide'); $('lN').focus(); return; }
+      if (o.perluProfil) return profilBaru(o);
       berhasil(o, 'otp'); }).catch(function (x) { sibuk(b); toast(esc(x.message), 6000); }); };
   $('lSimpan').onclick = function () { var b = this, nm = $('lN').value.trim(), ins = $('lI').value.trim(); if (nm.length < 3) { toast('Isi nama lengkap.', 3000); return; } if (!ins) { toast('Isi perusahaan / instansi.', 3000); return; } sibuk(b, 'Menyimpan…');
     api({ api: 'profil', tiket: TIKET, nama: nm, jenis: $('lJ').value, instansi: ins, ua: UA() }).then(function (o) { berhasil(o, 'otp'); }).catch(function (x) { sibuk(b); toast(esc(x.message), 6000); }); };
   ['lE', 'lP', 'lK'].forEach(function (x) { $(x).onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); (x === 'lE' ? $('lLanjut') : x === 'lP' ? $('lPinOk') : $('lVerif')).click(); } }; });
 }
+/* v7.20 butir 2: tombol Masuk dengan Google. Hanya tampil bila admin mengisi GOOGLE_CLIENT_ID dan skrip Google termuat; pemeriksaannya di server */
+function googlePasang(gid, UA, fn) { var w = $('lGoogle'); if (!gid || !w) return;
+  var jadi = function () { var g = window.google && google.accounts && google.accounts.id; w = $('lGoogle'); if (!g || !w) return;
+    g.initialize({ client_id: gid, callback: function (r) { toast('Memeriksa akun Google…', 15000); apiPost({ api: 'google', cred: r.credential, ua: UA() }).then(function (o) { $('toast').style.display = 'none'; if ($('lGoogle')) fn(o); }).catch(function (x) { toast(esc(x.srv ? x.message : 'Tidak bisa menghubungi SASANDO. Periksa sinyal.'), 6000); }); } });
+    w.classList.remove('hide'); g.renderButton(w, { theme: 'outline', size: 'large', text: 'continue_with', locale: 'id', width: Math.min(360, Math.max(200, w.clientWidth || 280)) }); };
+  if (window.google && google.accounts) return jadi(); var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = jadi; s.onerror = function () { console.warn('skrip Google tidak termuat'); }; document.head.appendChild(s); }
+/* v7.20 butir 4: hapus akun sendiri. Server menghapus bertahap, jadi dipanggil ulang sampai selesai */
+function hapusAkun() { if (!navigator.onLine) return toast('Perlu sinyal untuk menghapus akun.', 4000);
+  antreRingkas().then(function (A) { formBuka('Hapus akun', '<div class="note"><b>Dihapus:</b> akun, PIN, pengaturan, logo, semua video, serta foto yang menunggu atau ditolak.<br><b>Disimpan tanpa nama, email, dan instansi:</b> foto yang sudah diterima satker, dan isi masukan Anda.<br>Penghapusan tidak bisa dibatalkan. <a href="privasi.html">Kebijakan privasi</a></div>' + (A.n ? '<div class="msg err"><b>' + A.n + ' foto atau video di HP ini belum terkirim dan akan hilang.</b></div>' : '') + '<label>Ketik HAPUS</label><input id="fH" autocomplete="off" autocapitalize="characters" maxlength="5"><button type="button" class="btn lebar fUtama bahaya" id="fYa">Hapus akun saya</button><button type="button" class="btn o lebar" id="fBatal">Batal</button>');
+    $('fBatal').onclick = formTutup; $('fYa').onclick = function () { var b = this; if ($('fH').value.trim().toUpperCase() !== 'HAPUS') { formPesan('Ketik HAPUS dulu.'); return $('fH').focus(); } formPesan(''); formSibuk(b, 'Menghapus…'); KIRIM = true;
+      var lagi = function () { return apiPost({ api: 'hapusAkun', t: S.t, yakin: 'HAPUS' }).then(function (o) { if (o.selesai) return; b.textContent = 'Menghapus… tersisa ' + o.sisa; return lagi(); }); };
+      lagi().then(function () { ['lapTok', 'lapProf', 'lapKunci', 'lapAkun', 'lapMode', 'lapPinTanya'].forEach(function (k) { LS.removeItem(k); }); S.t = ''; S.prof = null; S.data = null; S.idx = null; $('hdrU').textContent = ''; return idb('kv', 'readwrite', function (s) { return s.clear(); }).then(antreKosong).catch(function (e) { console.warn('hapusAkun', e); }); }).then(function () { KIRIM = false; formTutup(); layar('masuk'); toast('✓ Akun sudah dihapus.', 6000); })
+        .catch(function (x) { KIRIM = false; formSibuk(b); formPesan(x.srv ? x.message : 'Tidak bisa menghubungi SASANDO. Periksa sinyal, lalu ketuk lagi; yang sudah terhapus tidak diulang.'); }); }; }); }
 /* v6.16 E1: akun terakhir di HP – tidak dihapus saat Keluar */
 function akunTerakhir() { try { var a = JSON.parse(LS.getItem('lapAkun') || 'null'); return a && a.email ? a : null; } catch (e) { return null; } }
 function simpanAkun(a) { if (a && a.email) LS.setItem('lapAkun', JSON.stringify({ email: a.email, nama: a.nama || '', instansi: a.instansi || '', jenis: a.jenis || '' })); }
@@ -471,7 +489,8 @@ function aturPin(punya) {
 /* v6.60 butir 2: layar kunci – akun tanpa email TIDAK diputus, tetapi seluruh fitur (kamera, jelajah, foto, masukan, unduh data) ditutup sampai email berhasil ditautkan */
 function layarKunci() { S.mode = 'kunci';   /* v7.09 butir 7: layar Menu digambar sesudah membaca simpanan, jadi dulu menimpa layar ini dan tombol Tautkan email tidak pernah terlihat */
   var h = $('bKembali'); if (h) h.classList.add('hide');
-  app.innerHTML = '<div class="kartu" style="border:2px solid #F59E0B;background:#FFFBEB;color:#78350F"><h2>' + ik('kunci') + ' Fitur ditutup sementara</h2><div class="note" style="color:#78350F">Mulai ' + (infoBatas().tgl || 'sekarang') + ' akun harus memakai email. Akun Anda <b>tidak dihapus</b>: foto dan riwayat lama tetap aman dan ikut pindah. Tautkan email Anda (kode 6 angka dikirim ke email) agar Kamera, Jelajah, dan fitur lain terbuka kembali.</div><button class="btn lebar" id="wKait" style="margin-top:10px">' + ik('surat') + ' Tautkan email &amp; buat PIN</button><button class="btn o lebar" id="wKel" style="margin-top:6px">Keluar</button></div>';
+  app.innerHTML = '<div class="kartu" style="border:2px solid #F59E0B;background:#FFFBEB;color:#78350F"><h2>' + ik('kunci') + ' Fitur ditutup sementara</h2><div class="note" style="color:#78350F">Mulai ' + (infoBatas().tgl || 'sekarang') + ' akun harus memakai email. Akun Anda <b>tidak dihapus</b>: foto dan riwayat lama tetap aman dan ikut pindah. Tautkan email Anda (kode 6 angka dikirim ke email) agar Kamera, Jelajah, dan fitur lain terbuka kembali.</div><button class="btn lebar" id="wKait" style="margin-top:10px">' + ik('surat') + ' Tautkan email &amp; buat PIN</button><button class="btn o lebar" id="wKel" style="margin-top:6px">Keluar</button><div class="kakiH"><a href="privasi.html">Kebijakan privasi</a><a id="wHa">Hapus akun</a></div></div>';
+  $('wHa').onclick = hapusAkun;
   $('wKait').onclick = kaitkanEmail;
   antreRingkas().then(function (a) { if (a.n && $('wKait')) $('wKait').insertAdjacentHTML('beforebegin', '<div class="note" id="wAntre" style="color:#78350F;margin-top:6px"><b>' + a.n + ' foto di HP ini belum terkirim.</b> Tetap aman, dan dikirim sendiri setelah email ditautkan.</div>'); }).catch(function (e) { console.warn('layarKunci', e); });
   $('wKel').onclick = function () { LS.removeItem('lapTok'); LS.removeItem('lapProf'); LS.removeItem('lapKunci'); S.t = ''; lMasuk(); };
@@ -553,7 +572,7 @@ function lMenu() {
         '<div class="mSak"><label><input type="checkbox" id="sBunyi"' + (S.opsi.bunyi === false ? '' : ' checked') + '><span>Bunyi petikan saat memotret</span></label><label><input type="checkbox" id="sBunyiG"' + (S.opsi.bunyiGps === false ? '' : ' checked') + '><span>Bunyi saat GPS hijau<small>satu petikan dawai, paling cepat 20 detik sekali</small></span></label><label><input type="checkbox" id="sPrat"' + (S.opsi.pratPenuh ? ' checked' : '') + '><span>Buka pratinjau penuh sesudah memotret<small>cara lama: ketuk Lanjut sebelum foto berikutnya</small></span></label><label><input type="checkbox" id="sHemat"' + (hemat() ? ' checked' : '') + '><span>Hemat gerak<small>gambar tetap ada, hanya tidak bergerak; berlaku di HP ini</small></span></label></div><div class="mTmp">' + tampilIsi() + '</div>' +
         '<div class="mList"><button id="mInfo">' + ik('info') + '<span>Cara STA ditentukan</span></button><button id="mBt">' + ik('info') + '<span>Bantuan kamera, foto, dan akun<small>bisa dibuka tanpa sinyal</small></span></button><button id="mU">' + ik('hp') + '<span>Laporkan hasil uji HP</span></button>' + (S.prof && S.prof.tingkat === 'lapangan' ? '<button id="mPin">' + ik('kunci') + '<span>' + (S.prof.punyaPin ? 'Ubah atau hapus PIN' : 'Buat PIN masuk cepat') + '</span></button>' : '') + '</div><div id="mIzin"></div>' +
         '<div class="note" style="margin:8px 0">Data offline: ' + (D ? D.ruas.length + ' ruas, ' + D.jbt.length + ' jembatan, ' + D.lsr.length + ' longsoran, IJD ' + ((D.ijd || []).length) + ' jalur' + (D.ijdVer ? '' : ' (versi lama, perbarui)') + (S.idx && S.idx.ijdLewat && S.idx.ijdLewat.length ? ' · dilewati: ' + esc(S.idx.ijdLewat.join(', ')) : '') + ' · ' + (D.saring ? esc(D.saring.v) : 'seluruh NTT') + ' · diunduh ' + new Date(D.dibuat).toLocaleString('id-ID') : 'belum ada, unduh saat ada sinyal') + '.</div>' +
-        '<div class="mList"><button id="mKs">' + ik('kunci') + '<span>Keluar sementara<small>akun dan data tetap di HP, masuk lagi satu ketukan</small></span></button><button id="mX">' + ik('keluar') + '<span>Keluar dan hapus dari HP ini<small>untuk HP pinjaman; berikutnya perlu PIN atau kode email</small></span></button></div></details>';
+        '<div class="mList"><button id="mKs">' + ik('kunci') + '<span>Keluar sementara<small>akun dan data tetap di HP, masuk lagi satu ketukan</small></span></button><button id="mX">' + ik('keluar') + '<span>Keluar dan hapus dari HP ini<small>untuk HP pinjaman; berikutnya perlu PIN atau kode email</small></span></button>' + (S.prof && S.prof.tingkat !== 'penuh' ? '<button id="mHa">' + ik('hapus') + '<span>Hapus akun<small>akun dan data Anda dihapus dari SASANDO</small></span></button>' : '') + '<button id="mPr">' + ik('info') + '<span>Kebijakan privasi</span></button></div></details>';
     dawaiTulis($('mDw'), S.pos ? g0.w : '', S.pos && S.pos.acc); $('mT').onclick = function () { layar('kain'); }; kainHari(hariWitaK()).then(function (L) { var n = kainRingkas(L).U.length; if (n && $('mTk')) $('mTk').textContent = kmL(n / 10) + ' km jalan, ' + L.length + ' foto'; });
     $('sBunyi').onchange = function () { S.opsi.bunyi = this.checked; simpanOpsi(true); if (this.checked) petik(); }; $('sBunyiG').onchange = function () { S.opsi.bunyiGps = this.checked; simpanOpsi(true); suaraSiap(); }; tampilPasang(app); $('sPrat').onchange = function () { S.opsi.pratPenuh = this.checked; simpanOpsi(true); }; $('sHemat').onchange = function () { LS.setItem('lapHemat', this.checked ? '1' : '0'); hematTanda(); };
     app.querySelector('.mAtur').addEventListener('toggle', function () { LS.setItem('lapAtur', this.open ? '1' : '0'); });
@@ -567,6 +586,7 @@ function lMenu() {
     $('mC').onclick = function () { layar('cap'); }; $('mS').onclick = function () { layar('fotosaya'); }; $('mP').onclick = function () { layar('perjalanan'); }; $('mM').onclick = function () { layar('masukan'); }; $('mU').onclick = function () { layar('ujihp'); };
     if ($('mIngat') && stIngat) $('mIngat').onclick = stIngat.aksi;
     if ($('mPin')) $('mPin').onclick = function () { aturPin(S.prof.punyaPin); };
+    if ($('mHa')) $('mHa').onclick = hapusAkun; $('mPr').onclick = function () { location.href = 'privasi.html'; };
     $('mKs').onclick = function () { LS.setItem('lapKunci', '1'); lMasuk({ t: 'Keluar sementara – ketuk “Masuk lagi” untuk kembali.', inf: 1 }); };   /* v6.16 E3 */
     if (S.tawarPin && S.prof.tingkat === 'lapangan' && !S.prof.punyaPin) { S.tawarPin = 0; setTimeout(function () { if (S.mode === 'menu') aturPin(false); }, 600); }
     /* v7.00 butir 80: jumlah foto yang belum terkirim disebut dan ditawari Kirim dulu */

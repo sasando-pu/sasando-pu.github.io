@@ -556,3 +556,5 @@ html.hemat .il [class*=a-],html.hemat .dw path,html.hemat .kt,html.hemat .pt,htm
 #kam #kGps.g-hijau,#kam #kGps.g-merah{color:#fff}#jel.gbening #jK{filter:brightness(.6)}#jel.gbening #jelSheetBody .kaki{color:#0F1E3A}
 .jNv{min-height:44px;padding:0 14px;margin:2px 6px 2px 0;border:1px solid currentColor;border-radius:22px;background:none;color:inherit;font:14px/1.2 system-ui,Roboto,Arial,sans-serif}
 #kBar.sembunyi~#kTip,#kam:has(#kIngat) #kTip{display:none}
+/* v7.20: kaki halaman masuk, tombol Google, tombol hapus akun */
+.kakiH{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}.kakiH a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;text-decoration:underline;cursor:pointer}#lGoogle{display:flex;justify-content:center;margin:10px 0}#lGoogle.hide{display:none}.btn.bahaya{background:#B91C1C;border-color:#B91C1C;color:#fff}
